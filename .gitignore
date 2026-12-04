@@ -16,7 +16,7 @@
 # next.js
 /.next/
 /out/
-/exports/kova-press-preview/site/
+/exports/kova-press-preview.zip
 
 # production
 /build
