@@ -337,7 +337,11 @@ footer {
   gap: 0;
   margin-top: 15px;
   padding-bottom: 4px;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+}
+.author-strip::-webkit-scrollbar,
+.share-rail::-webkit-scrollbar {
+  display: none;
 }
 .author-strip a {
   display: flex;
@@ -1019,21 +1023,21 @@ footer {
   box-shadow: var(--shadow);
 }
 .register-wrap {
-  max-width: 540px;
-  margin: 24px auto;
+  max-width: 520px;
+  margin: 12px auto 24px;
 }
 .registration {
   position: relative;
-  padding: clamp(24px, 4vw, 48px);
-  border-top: 4px solid var(--brand);
+  overflow: hidden;
+  padding: clamp(24px, 3.2vw, 36px);
 }
 .registration h1 {
-  font-size: clamp(35px, 4vw, 47px);
-  margin: 15px 0;
+  font-size: clamp(28px, 3.2vw, 36px);
+  margin: 12px 0 10px;
 }
 .stamp {
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: var(--soft);
   color: var(--brand);
@@ -1041,14 +1045,14 @@ footer {
   place-items: center;
 }
 .registration > p {
-  margin-bottom: 22px;
+  margin-bottom: 18px;
   font-size: 14px;
   color: var(--muted);
 }
 .form {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 13px;
 }
 label:has(> textarea),
 label:has(> select),
@@ -1078,6 +1082,34 @@ details > input {
   margin-top: 5px;
   color: var(--text);
   font-weight: 400;
+}
+.form select,
+.panel label > select {
+  display: inline-block;
+  width: 100%;
+  appearance: auto;
+}
+.field-block {
+  display: block;
+}
+.field-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 550;
+}
+.field-label small {
+  font-weight: 400;
+}
+.payout-seg {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  margin-top: 6px;
+}
+.payout-seg button {
+  padding: 8px 6px;
+  text-align: center;
+  justify-content: center;
 }
 textarea {
   resize: vertical;

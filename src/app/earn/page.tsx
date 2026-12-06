@@ -18,6 +18,7 @@ const payouts = ["稍后补填", "支付宝", "银行卡", "PayPal"];
 export default function Earn() {
   const { s } = useDemo();
   const [err, setErr] = useState("");
+  const [payoutChoice, setPayoutChoice] = useState(payouts[0]);
   if (s.role === "站长")
     return (
       <main className="narrow">
@@ -101,14 +102,26 @@ export default function Earn() {
                 placeholder="至少 6 位，请使用演示密码"
               />
             </label>
-            <label>
-              收款方式 <small>佣金结算，可后续补填</small>
-              <select name="payout">
+            <div className="field-block">
+              <span className="field-label">
+                收款方式 <small>佣金结算，可后续补填</small>
+              </span>
+              <input type="hidden" name="payout" value={payoutChoice} />
+              <div className="seg payout-seg" role="radiogroup" aria-label="收款方式">
                 {payouts.map((p) => (
-                  <option key={p}>{p}</option>
+                  <button
+                    key={p}
+                    type="button"
+                    role="radio"
+                    aria-checked={payoutChoice === p}
+                    className={payoutChoice === p ? "on" : undefined}
+                    onClick={() => setPayoutChoice(p)}
+                  >
+                    {p}
+                  </button>
                 ))}
-              </select>
-            </label>
+              </div>
+            </div>
             <button className="btn primary full">免费开通推广联盟</button>
             {err && <p role="alert">{err}</p>}
             <small>仅限本机演示。请使用样例资料，密码仅校验长度。</small>
@@ -157,22 +170,27 @@ export default function Earn() {
               <small>有效首订数</small>
             </div>
           </div>
-          <label>
-            收款方式
-            <select
-              value={a.payout}
-              onChange={(e) => {
-                const payout = e.currentTarget.value;
-                void change((d) => {
-                  if (reader(d) && d.affiliate) d.affiliate.payout = payout;
-                });
-              }}
-            >
+          <div className="field-block">
+            <span className="field-label">收款方式</span>
+            <div className="seg payout-seg" role="radiogroup" aria-label="收款方式">
               {payouts.map((p) => (
-                <option key={p}>{p}</option>
+                <button
+                  key={p}
+                  type="button"
+                  role="radio"
+                  aria-checked={a.payout === p}
+                  className={a.payout === p ? "on" : undefined}
+                  onClick={() => {
+                    void change((d) => {
+                      if (reader(d) && d.affiliate) d.affiliate.payout = p;
+                    });
+                  }}
+                >
+                  {p}
+                </button>
               ))}
-            </select>
-          </label>
+            </div>
+          </div>
         </section>
       </div>
       <section className="panel">
