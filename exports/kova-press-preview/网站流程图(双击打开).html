@@ -6,14 +6,14 @@
   <title>Kova Press · 网站全业务流程图（离线可分享版）</title>
   <style>
     :root {
-      --bg: #f6f4ef;
+      --bg: #f5f2eb;
       --card: #ffffff;
       --content: #faf8f4;
       --border: #e2ddd2;
       --card-border: #ece7dc;
       --fg: #151718;
       --muted: #68665e;
-      --primary: #0e746b;
+      --primary: #0e6b62;
       --primary-fg: #ffffff;
       --accent: #e6f2f0;
       --secondary: #ede9e0;
@@ -385,9 +385,9 @@
       <div>
         <div class="brand-row">
           <span class="badge-brand">Kova Press</span>
-          <span class="sub-caption">出海法币版 · 独立离线流程图（双击即可打开）</span>
+          <span class="sub-caption">国内版 · 独立离线流程图（双击即可打开）</span>
         </div>
-        <h1>全站页面跳转、支付订阅、分享赚钱与提现风控流程</h1>
+        <h1>从发现作品到订阅、创作与人工结算</h1>
       </div>
 
       <div class="actions">
@@ -458,618 +458,397 @@
 
   <script>
     const FLOWS = [
+  {
+    "id": "flow0",
+    "tab": "发现与关注",
+    "title": "发现与关注",
+    "subtitle": "按作者身份浏览，按作品标识落地。",
+    "viewBox": "0 0 976 155",
+    "nodes": [
       {
-        id: "overview",
-        tab: "1. 全站页面与用户旅程",
-        title: "全站主干流程：从游客进站到付费、创作与提现",
-        subtitle: "展示页面路由跳转、游客 15 条限流遮罩与三大核心角色闭环",
-        viewBox: "0 0 980 465",
-        nodes: [
-          {
-            id: "entry", x: 20, y: 26, w: 148, h: 60, kind: "start",
-            title: "用户进入网站", sub: "直达或携带 ?ref=",
-            route: "任意页面 /?ref=CODE",
-            rule: "若 URL 含推广码，记录去重点击并写 30 天归因 Cookie，不阻塞浏览。",
-            tech: "referral_clicks · 30d Cookie"
-          },
-          {
-            id: "home", x: 214, y: 26, w: 166, h: 60, kind: "page",
-            title: "广场首页 /", sub: "瀑布流 · 可切精读流",
-            route: "/（默认 4 列杂志瀑布流）",
-            rule: "支持分类筛选、关键词、免费/付费筛选及视图切换；鼠标悬停作者名弹出悬浮名片。",
-            tech: "posts · creators · Redis 热门榜"
-          },
-          {
-            id: "explore", x: 426, y: 26, w: 152, h: 60, kind: "page",
-            title: "精选画廊", sub: "/explore 多列瀑布",
-            route: "/explore",
-            rule: "顶部编辑部双卡推荐 + 话题标签 + 密集视觉瀑布流，支持按热度/最新/高分排序。",
-            tech: "TanStack Query · 虚拟瀑布流"
-          },
-          {
-            id: "profile", x: 624, y: 26, w: 152, h: 60, kind: "page",
-            title: "创作者主页", sub: "/u/:handle 五大 Tab",
-            route: "/u/[handle]",
-            rule: "展示主理人简介、订阅数、榜单排名、订阅弹窗，以及全部作品 / 深度文章 / 视觉网格。",
-            tech: "users · follows · plans"
-          },
-          {
-            id: "detail", x: 820, y: 26, w: 140, h: 60, kind: "page",
-            title: "内容详情页", sub: "/p/:id · /n/:id",
-            route: "/p/[slug] 或 /n/[id]",
-            rule: "文章页 SSR 仅输出免费试读部分（利好 SEO）；动态页支持 1–9 宫格高清多图。",
-            tech: "posts (free_body / paid_body) · R2 CDN"
-          },
-          {
-            id: "login", x: 20, y: 176, w: 148, h: 60, kind: "warn",
-            title: "登录 / 注册弹窗", sub: "X · Google · 邮箱",
-            route: "全局 LoginModal + Auth.js",
-            rule: "X OAuth 2.0 为主入口，Google 与邮箱魔法链接兜底防单点依赖；支持同账号互绑。",
-            tech: "Auth.js v5 · accounts · Resend"
-          },
-          {
-            id: "gate", x: 214, y: 170, w: 166, h: 72, kind: "decision",
-            title: "是否已登录？", sub: "游客限看前 15 条",
-            route: "首页/探索列表接口鉴权",
-            rule: "未登录浏览满 15 条或点击点赞/订阅/分享赚佣/创作时触发「登录以解锁完整广场」拦截。",
-            tech: "Session Cookie · 服务端游标限制"
-          },
-          {
-            id: "subs", x: 426, y: 176, w: 152, h: 60, kind: "page",
-            title: "订阅收件箱", sub: "/subscriptions",
-            route: "/subscriptions",
-            rule: "按时间聚合已关注及付费订阅专栏的最新文章与视觉动态；需登录后访问。",
-            tech: "follows · subscriptions"
-          },
-          {
-            id: "paywall", x: 624, y: 176, w: 152, h: 60, kind: "accent",
-            title: "付费 / 订阅收银台", sub: "Stripe 安全付款",
-            route: "Stripe Checkout / Billing",
-            rule: "触发单篇美元解锁（最低 $2.99）或月/年订阅（自动续费、随时可取消）。",
-            tech: "PaymentProvider · Stripe Tax"
-          },
-          {
-            id: "interact", x: 820, y: 176, w: 140, h: 60, kind: "ok",
-            title: "解锁阅读与互动", sub: "评论 · 点赞 · 评分",
-            route: "/p/[slug] 已解锁态",
-            rule: "仅已购或有效订阅读者可打星评分；评论与点赞沉淀创作者与读者贡献分 XP。",
-            tech: "entitlements · ratings · comments"
-          },
-          {
-            id: "write", x: 76, y: 344, w: 174, h: 64, kind: "page",
-            title: "创作工作台 /write", sub: "付费分割线 · 实时算账",
-            route: "/write",
-            rule: "所有 18+ 登录用户皆可创作；可插入付费分割线并实时预览扣通道费与抽成后的实得。",
-            tech: "Tiptap 编辑器 · R2 私有图桶"
-          },
-          {
-            id: "earn", x: 304, y: 344, w: 176, h: 64, kind: "warn",
-            title: "分享赚钱 /earn", sub: "专属链接 · 一级 20% 佣",
-            route: "/earn",
-            rule: "任意内容点「分享赚佣」复制带码链接，好友 30 天内成交拿平台抽成的 20%。",
-            tech: "referral_codes · referral_clicks"
-          },
-          {
-            id: "me", x: 534, y: 344, w: 176, h: 64, kind: "accent",
-            title: "我的中心 /me", sub: "账本 · 贡献等级 · 作品",
-            route: "/me",
-            rule: "集中管理已购内容、作品收益、冻结中/可提现余额，以及非货币化贡献等级（享抽成优惠）。",
-            tech: "ledger_entries · contribution_events"
-          },
-          {
-            id: "payout", x: 764, y: 344, w: 176, h: 64, kind: "ok",
-            title: "合规提现到银行卡", sub: "Stripe / Payoneer",
-            route: "/me 提现通道绑定",
-            rule: "收入冻结 7 天且余额满 $20 可提现；通过 Stripe Connect 或 Payoneer 实名打款。",
-            tech: "PayoutProvider · payouts"
-          }
-        ],
-        edges: [
-          { from: "entry", to: "home", path: "M 168 56 L 214 56" },
-          { from: "home", to: "explore", path: "M 380 56 L 426 56" },
-          { from: "explore", to: "profile", path: "M 578 56 L 624 56" },
-          { from: "profile", to: "detail", path: "M 776 56 L 820 56" },
-          { from: "home", to: "gate", path: "M 297 86 L 297 170", label: "滑到底/互动", lx: 304, ly: 132 },
-          { from: "gate", to: "login", path: "M 214 206 L 168 206", label: "否", lx: 191, ly: 198, color: "warn" },
-          { from: "login", to: "home", path: "M 94 176 L 94 128 L 260 128 L 260 86", label: "登录成功", lx: 150, ly: 120, dashed: true },
-          { from: "gate", to: "subs", path: "M 380 206 L 426 206", label: "是", lx: 403, ly: 198, color: "ok" },
-          { from: "detail", to: "paywall", path: "M 858 86 L 858 130 L 700 130 L 700 176", label: "付费内容", lx: 778, ly: 122 },
-          { from: "detail", to: "interact", path: "M 896 86 L 896 176", label: "免费/已购", lx: 902, ly: 134 },
-          { from: "paywall", to: "interact", path: "M 776 206 L 820 206", label: "解锁", lx: 798, ly: 198, color: "ok" },
-          { from: "subs", to: "write", path: "M 502 236 L 502 286 L 163 286 L 163 344", label: "发布作品", lx: 220, ly: 278 },
-          { from: "interact", to: "earn", path: "M 890 236 L 890 296 L 392 296 L 392 344", label: "分享赚佣", lx: 650, ly: 288, color: "warn" },
-          { from: "write", to: "me", path: "M 163 408 L 163 438 L 622 438 L 622 408", label: "作品成交入账", lx: 386, ly: 430 },
-          { from: "earn", to: "me", path: "M 480 376 L 534 376", label: "佣金入账", lx: 507, ly: 368, color: "ok" },
-          { from: "me", to: "payout", path: "M 710 376 L 764 376", label: "满$20", lx: 737, ly: 368, color: "ok" }
-        ],
-        mermaid: `flowchart TD
-  A["用户进入网站 (?ref= 归因)"] --> B["广场首页 / (瀑布流 / 精读流)"]
-  B --> C["精选画廊 /explore"]
-  C --> D["创作者主页 /u/:handle"]
-  D --> E["内容详情 /p/:id · /n/:id"]
-  B -->|"滑满15条 / 点击互动"| G{"是否已登录？"}
-  G -->|"否"| L["登录弹窗 (X / Google / 邮箱)"]
-  L -.->|"登录成功"| B
-  G -->|"是"| S["订阅收件箱 /subscriptions"]
-  E -->|"付费 / 订阅专享"| P["Stripe 安全收银台"]
-  E -->|"免费 / 已购"| I["解锁阅读 · 评论 · 已购评分"]
-  P -->|"支付解锁"| I
-  S -->|"创作"| W["创作工作台 /write"]
-  I -->|"点击分享赚佣"| R["分享赚钱 /earn"]
-  W -->|"作品收入"| M["我的中心 /me (账本与贡献等级)"]
-  R -->|"一级佣金"| M
-  M -->|"冻结满7天且满$20"| O["银行卡提现 (Stripe Connect / Payoneer)"]`
+        "id": "n0",
+        "x": 20,
+        "y": 38,
+        "w": 200,
+        "h": 78,
+        "kind": "start",
+        "title": "发现作者",
+        "sub": "广场 / 探索",
+        "route": "/、/explore/",
+        "rule": "搜索作品与作者；按作者有效平台会员筛选。探索使用本周热度、时间戳或喜欢数排序。",
+        "tech": "本机静态演示 · 发现与关注"
       },
       {
-        id: "payment",
-        tab: "2. 付费与订阅闭环",
-        title: "服务端内容硬隔离 + Stripe 一次性购买与订阅续费流程",
-        subtitle: "未授权绝不下发付费正文和私图 URL；所有支付状态以签名校验后的 Webhook 为准",
-        viewBox: "0 0 980 485",
-        nodes: [
-          {
-            id: "p1", x: 20, y: 34, w: 148, h: 60, kind: "start",
-            title: "请求付费文章", sub: "GET /p/:slug",
-            route: "App Router Server Component",
-            rule: "服务端读取当前用户 Session 与文章元数据，准备做实时权限校验。",
-            tech: "Next.js SSR · posts"
-          },
-          {
-            id: "p2", x: 214, y: 28, w: 168, h: 72, kind: "decision",
-            title: "已购或有效订阅？", sub: "作者/管理员自动放行",
-            route: "canRead(userId, postId)",
-            rule: "满足以下任一即放行：作者本人、存在有效 entitlement、在作者有效 subscription 期内。",
-            tech: "entitlements · subscriptions"
-          },
-          {
-            id: "p3", x: 432, y: 34, w: 170, h: 60, kind: "ok",
-            title: "下发完整正文", sub: "含私图短时签名 URL",
-            route: "返回 free_body + paid_body",
-            rule: "付费正文与私有桶图片生成短时效签名 URL 下发，避免付费资源被直接外链白嫖。",
-            tech: "Cloudflare R2 Signed URL"
-          },
-          {
-            id: "p4", x: 654, y: 34, w: 170, h: 60, kind: "ok",
-            title: "开启已购评分", sub: "沉淀真实口碑与 XP",
-            route: "POST /api/posts/:id/rating",
-            rule: "严格校验已购/有效订阅权限才允许打星评分，防止水军恶意差评或刷好评。",
-            tech: "ratings · contribution_events"
-          },
-          {
-            id: "p5", x: 214, y: 184, w: 168, h: 60, kind: "warn",
-            title: "付费墙拦截展示", sub: "仅返回 free_body+字数",
-            route: "前端渲染模糊截断卡",
-            rule: "服务端不传 paid_body 字段，仅返回试读正文、剩余字数、单篇价与专栏订阅价。",
-            tech: "服务端物理隔离"
-          },
-          {
-            id: "p6", x: 432, y: 184, w: 170, h: 60, kind: "page",
-            title: "创建本地待付订单", sub: "锁定金额与归因推广人",
-            route: "POST /api/checkout",
-            rule: "校验最低价 $2.99，读取用户 30 天归因推广人写入 orders(pending)，生成 Stripe 会话。",
-            tech: "orders · PaymentProvider"
-          },
-          {
-            id: "p7", x: 654, y: 184, w: 170, h: 60, kind: "accent",
-            title: "Stripe 收银台付款", sub: "卡 · Apple Pay · 自动算税",
-            route: "Stripe Checkout / Billing",
-            rule: "托管收银台收集卡信息，Stripe Tax 自动计算各国销售税/VAT，Stripe Radar 拦截盗刷。",
-            tech: "Stripe Checkout · Tax · Radar"
-          },
-          {
-            id: "p8", x: 654, y: 340, w: 170, h: 60, kind: "accent",
-            title: "Webhook 签名验重", sub: "provider+event_id 幂等",
-            route: "POST /api/webhooks/stripe",
-            rule: "严格校验 Stripe Webhook 签名并以 event_id 建唯一索引，确保重复投递不重复记账。",
-            tech: "webhook_events (unique)"
-          },
-          {
-            id: "p9", x: 432, y: 340, w: 170, h: 60, kind: "ok",
-            title: "授予权限 + 复式分账", sub: "解锁阅读 · 收入冻结 7 天",
-            route: "数据库单事务执行",
-            rule: "将订单置为 paid，写入 entitlement 或延长订阅期，并向复式账本写入待结算分账流水。",
-            tech: "PostgreSQL Transaction · ledger_entries"
-          },
-          {
-            id: "p10", x: 214, y: 340, w: 168, h: 60, kind: "page",
-            title: "周期续费 / 自助取消", sub: "Stripe Billing 托管",
-            route: "Stripe Customer Portal",
-            rule: "订阅到期自动扣款续费并回调 Webhook；用户可随时自助取消，本周期末失效。",
-            tech: "invoice.paid · customer.subscription"
-          },
-          {
-            id: "p11", x: 20, y: 340, w: 148, h: 60, kind: "err",
-            title: "退款 / 拒付冲正", sub: "撤权并扣回待结余额",
-            route: "charge.refunded / dispute",
-            rule: "自动撤销该篇访问权，向复式账本追加冲正流水，同步扣回作者与推广者未结算余额。",
-            tech: "ledger_entries 冲正 · 风控告警"
-          }
-        ],
-        edges: [
-          { from: "p1", to: "p2", path: "M 168 64 L 214 64" },
-          { from: "p2", to: "p3", path: "M 382 64 L 432 64", label: "是", lx: 407, ly: 56, color: "ok" },
-          { from: "p3", to: "p4", path: "M 602 64 L 654 64" },
-          { from: "p2", to: "p5", path: "M 298 100 L 298 184", label: "否（未授权）", lx: 306, ly: 144, color: "warn" },
-          { from: "p5", to: "p6", path: "M 382 214 L 432 214", label: "点击购买", lx: 407, ly: 204 },
-          { from: "p6", to: "p7", path: "M 602 214 L 654 214" },
-          { from: "p7", to: "p8", path: "M 739 244 L 739 340", label: "支付回调", lx: 747, ly: 294 },
-          { from: "p8", to: "p9", path: "M 654 370 L 602 370", label: "支付成功", lx: 628, ly: 360, color: "ok" },
-          { from: "p9", to: "p3", path: "M 517 340 L 517 292 L 885 292 L 885 130 L 517 130 L 517 94", label: "实时刷新解锁", lx: 892, ly: 214, dashed: true, color: "ok" },
-          { from: "p9", to: "p10", path: "M 432 370 L 382 370", label: "订阅单", lx: 407, ly: 360 },
-          { from: "p10", to: "p8", path: "M 298 400 L 298 432 L 739 432 L 739 400", label: "次月续费事件", lx: 540, ly: 424, dashed: true },
-          { from: "p8", to: "p11", path: "M 776 400 L 776 462 L 94 462 L 94 400", label: "退款/拒付回调", lx: 250, ly: 454, color: "err" }
-        ],
-        mermaid: `flowchart TD
-  P1["请求文章 GET /p/:slug"] --> P2{"已购或有效订阅？"}
-  P2 -->|"是"| P3["下发 free_body + paid_body + 私有图签名URL"]
-  P3 --> P4["解锁阅读与已购评分权限"]
-  P2 -->|"否"| P5["付费墙：仅下发 free_body 与剩余字数"]
-  P5 --> P6["创建 pending 订单并锁定归因推广码"]
-  P6 --> P7["Stripe Checkout / Billing 付款 + Tax"]
-  P7 -->|"异步回调"| P8["Webhook 签名校验与 event_id 幂等"]
-  P8 -->|"paid"| P9["单事务：写权限 + 复式分账(冻结7天)"]
-  P9 -.->|"实时解锁"| P3
-  P9 -->|"订阅单"| P10["Stripe Billing 自动续费 / 自助取消"]
-  P10 -.->|"次月续费"| P8
-  P8 -->|"refund / dispute"| P11["自动撤权 + 账本冲正"]`
+        "id": "n1",
+        "x": 262,
+        "y": 38,
+        "w": 200,
+        "h": 78,
+        "kind": "page",
+        "title": "打开真实作品",
+        "sub": "文章 / 动态 / 履历",
+        "route": "/p/:id/ · /n/:id/ · /u/:handle/",
+        "rule": "内容卡、目录、海报二维码与分享链接共用对象路径。",
+        "tech": "本机静态演示 · 发现与关注"
       },
       {
-        id: "referral",
-        tab: "3. 分享赚钱与分佣",
-        title: "一级推广归因、防刷单校验与净额分账算账（示例 $9.99）",
-        subtitle: "严格一级分佣避开传销红线；先扣支付通道费再按净额分账，确保任意客单价毛利为正",
-        viewBox: "0 0 980 445",
-        nodes: [
-          {
-            id: "r1", x: 20, y: 30, w: 158, h: 60, kind: "start",
-            title: "推广者复制链接", sub: "任意页 ?ref=CODE",
-            route: "/earn 或内容卡片「分享赚佣」",
-            rule: "每个登录用户拥有唯一推荐码，支持首页、单篇文章、动态及作者主页任意分享。",
-            tech: "referral_codes"
-          },
-          {
-            id: "r2", x: 224, y: 30, w: 164, h: 60, kind: "page",
-            title: "好友点击访问", sub: "记录有效点击（24h去重）",
-            route: "Middleware 捕获 ?ref=",
-            rule: "同一 IP / 设备指纹 24 小时内只计 1 次有效点击，用于转化率统计。",
-            tech: "referral_clicks · Redis 去重"
-          },
-          {
-            id: "r3", x: 434, y: 30, w: 176, h: 60, kind: "accent",
-            title: "写入 30 天归因", sub: "Cookie + 登录绑定账号",
-            route: "HTTP-Only Cookie + DB",
-            rule: "写入 30 天归因期（Last-Click 最后一次点击生效）；登录后同步绑到用户表防换设备丢失。",
-            tech: "users.last_referrer_id"
-          },
-          {
-            id: "r4", x: 656, y: 30, w: 168, h: 60, kind: "page",
-            title: "30 天内成交付费", sub: "单篇购或订阅首期",
-            route: "orders.referrer_id 固化",
-            rule: "下单时将有效推荐人写入订单记录，支付成功回调后触发分佣引擎。",
-            tech: "orders · Stripe Webhook"
-          },
-          {
-            id: "r5", x: 656, y: 174, w: 168, h: 72, kind: "decision",
-            title: "反作弊校验通过？", sub: "非自买 · 非同卡/设备",
-            route: "ReferralRiskEngine",
-            rule: "拦截：自己买自己、作者自推、买家与推广者共享 Stripe card_fingerprint / 设备指纹。",
-            tech: "Stripe Radar · 设备与卡指纹风控"
-          },
-          {
-            id: "r6", x: 856, y: 180, w: 108, h: 60, kind: "err",
-            title: "不计佣金", sub: "标红转审计",
-            route: "佣金为 $0 · 记录风险分",
-            rule: "订单正常解锁阅读，但推广佣金归零并归平台；多次恶意刷单冻结推广资格。",
-            tech: "risk_flags · 运营告警"
-          },
-          {
-            id: "r7", x: 434, y: 180, w: 176, h: 60, kind: "warn",
-            title: "先扣 Stripe 通道费", sub: "例：$9.99 − $0.59 = $9.40",
-            route: "方案 B：净额分账口径",
-            rule: "按 Stripe 实际扣除的通道费（约 2.9%+$0.30）计算出订单净额，杜绝低价单平台倒贴。",
-            tech: "Stripe BalanceTransaction.fee"
-          },
-          {
-            id: "r8", x: 224, y: 180, w: 164, h: 60, kind: "accent",
-            title: "三方复式分账", sub: "净额 85% / 15% 拆分",
-            route: "LedgerSplitService",
-            rule: "作者拿净额 85%（高级创作者最高 90%）；平台抽成 15%，其中 20% 分给一级推广者。",
-            tech: "ledger_entries（借贷平衡）"
-          },
-          {
-            id: "r9", x: 20, y: 334, w: 196, h: 64, kind: "ok",
-            title: "作者待结算 +$7.99", sub: "净额 $9.40 × 85%",
-            route: "account: creator:pending",
-            rule: "与分享佣金合并计入创作者账本，冻结 7 天覆盖退款期后自动转为可提现。",
-            tech: "ledger_entries"
-          },
-          {
-            id: "r10", x: 244, y: 334, w: 208, h: 64, kind: "warn",
-            title: "推广者佣金 +$0.28", sub: "抽成 $1.41 × 20%（仅一级）",
-            route: "account: referrer:pending",
-            rule: "绝不做下线的下线，不设拉人头注册奖；满 $20 在「我的」统一申请银行卡提现。",
-            tech: "ledger_entries · /earn 实时统计"
-          },
-          {
-            id: "r11", x: 480, y: 334, w: 196, h: 64, kind: "page",
-            title: "平台净留存 +$1.13", sub: "抽成 $1.41 − 佣金 $0.28",
-            route: "account: platform:revenue",
-            rule: "扣除支付通道费与推广佣金后，平台在任何客单价（$2.99 起）下均维持稳定正毛利。",
-            tech: "platform:revenue"
-          },
-          {
-            id: "r12", x: 704, y: 334, w: 256, h: 64, kind: "accent",
-            title: "订阅续费分佣规则", sub: "前 12 期续费均分 · 第 13 期归平台",
-            route: "subscriptions.referrer_id",
-            rule: "好友通过推广链接订阅专栏后，首期及后续 11 次续费自动分佣，兼顾推广动力与长期利润。",
-            tech: "invoice.paid · period_count <= 12"
-          }
-        ],
-        edges: [
-          { from: "r1", to: "r2", path: "M 178 60 L 224 60" },
-          { from: "r2", to: "r3", path: "M 388 60 L 434 60" },
-          { from: "r3", to: "r4", path: "M 610 60 L 656 60" },
-          { from: "r4", to: "r5", path: "M 740 90 L 740 174" },
-          { from: "r5", to: "r6", path: "M 824 210 L 856 210", label: "否", lx: 840, ly: 202, color: "err" },
-          { from: "r5", to: "r7", path: "M 656 210 L 610 210", label: "通过", lx: 633, ly: 202, color: "ok" },
-          { from: "r7", to: "r8", path: "M 434 210 L 388 210" },
-          { from: "r8", to: "r9", path: "M 260 240 L 260 286 L 118 286 L 118 334", color: "ok" },
-          { from: "r8", to: "r10", path: "M 306 240 L 306 286 L 348 286 L 348 334", color: "warn" },
-          { from: "r8", to: "r11", path: "M 350 240 L 350 286 L 578 286 L 578 334" },
-          { from: "r10", to: "r12", path: "M 348 398 L 348 424 L 832 424 L 832 398", label: "若为订阅订单则延续前 12 期", lx: 590, ly: 416, dashed: true }
-        ],
-        mermaid: `flowchart TD
-  R1["推广者复制专属链接 (?ref=CODE)"] --> R2["好友点击访问 (24h 去重统计)"]
-  R2 --> R3["写入 30 天归因 (Cookie + 账号绑定)"]
-  R3 --> R4["30 天内单篇购买或订阅成交"]
-  R4 --> R5{"反作弊校验通过？(非自买/非同卡同设备)"}
-  R5 -->|"否"| R6["不计佣金并记录风控"]
-  R5 -->|"通过"| R7["先扣 Stripe 通道费 (例: $9.99 - $0.59 = $9.40)"]
-  R7 --> R8["净额分账计算 (85% / 15%)"]
-  R8 --> R9["作者待结算 +$7.99"]
-  R8 --> R10["一级推广者佣金 +$0.28 (抽成的20%)"]
-  R8 --> R11["平台净留存 +$1.13"]
-  R10 -.->|"订阅单延续前 12 期续费"| R12["第 13 期起归平台"]`
+        "id": "n2",
+        "x": 504,
+        "y": 38,
+        "w": 200,
+        "h": 78,
+        "kind": "accent",
+        "title": "免费关注",
+        "sub": "可撤销",
+        "route": "作者操作栏",
+        "rule": "游客通过微信、手机或邮箱演示登录后，继续刚才的关注动作。",
+        "tech": "本机静态演示 · 发现与关注"
       },
       {
-        id: "creator",
-        tab: "4. 创作、账本与提现",
-        title: "创作者发布内容 → 复式记账 → 冻结释放 → 双通道打款",
-        subtitle: "不设储值平台币；用非货币化贡献等级 XP 激励创作者享受更低抽成与流量加权",
-        viewBox: "0 0 980 445",
-        nodes: [
-          {
-            id: "c1", x: 20, y: 30, w: 150, h: 60, kind: "start",
-            title: "创作者编写内容", sub: "/write 长文或视觉动态",
-            route: "/write",
-            rule: "所有年满 18 岁登录用户均可发布；发付费内容须先勾选同意《创作者协议》。",
-            tech: "Tiptap 富文本 · 图片直传 R2"
-          },
-          {
-            id: "c2", x: 214, y: 30, w: 166, h: 60, kind: "page",
-            title: "设置权限与价格", sub: "免费/登录/订阅/单篇",
-            route: "右侧发布设置与算账面板",
-            rule: "单篇定价最低 $2.99，实时显示 Stripe 费、平台抽成与作者单笔净收益。",
-            tech: "posts.visibility · price_minor"
-          },
-          {
-            id: "c3", x: 424, y: 30, w: 170, h: 60, kind: "accent",
-            title: "服务端物理拆分", sub: "free_body / paid_body",
-            route: "POST /api/posts",
-            rule: "后端按付费分割线节点拆分正文并分离付费图片至私有桶，彻底杜绝前端审查元素破解。",
-            tech: "posts · media(is_paid)"
-          },
-          {
-            id: "c4", x: 638, y: 30, w: 156, h: 60, kind: "warn",
-            title: "内容安全预审", sub: "防暴富秘籍/违禁词",
-            route: "发布前机审 + 高风险人审",
-            rule: "拦截 Stripe 禁止的「快速致富/灰产/侵权」内容，保护平台商户账号不被冻结。",
-            tech: "Moderation Queue · /admin"
-          },
-          {
-            id: "c5", x: 836, y: 30, w: 124, h: 60, kind: "ok",
-            title: "上线分发", sub: "广场与订阅流",
-            route: "/ · /explore · /subscriptions",
-            rule: "发布即进入瀑布流广场与订阅者收件箱，并计算初始热度分。",
-            tech: "Redis ZSET 热门榜"
-          },
-          {
-            id: "c6", x: 638, y: 180, w: 170, h: 60, kind: "page",
-            title: "成交入复式账本", sub: "只增不改 ledger_entries",
-            route: "LedgerService.recordSale()",
-            rule: "严禁直接 UPDATE 余额字段；每笔订单写入借贷平衡的不可变分账记录。",
-            tech: "ledger_entries · account_balances"
-          },
-          {
-            id: "c7", x: 424, y: 180, w: 170, h: 60, kind: "warn",
-            title: "收入冻结期 7 天", sub: "高风控新作者 14 天",
-            route: "user:{id}:pending",
-            rule: "覆盖数字商品退款与银行卡拒付窗口；期间发生退款直接从待结算冲正。",
-            tech: "BullMQ 延迟解冻任务"
-          },
-          {
-            id: "c8", x: 214, y: 180, w: 166, h: 60, kind: "ok",
-            title: "到期自动转可提现", sub: "pending → available",
-            route: "Cron / BullMQ Worker",
-            rule: "无争议订单到期后写入一笔解冻转移分录，更新可提现余额。",
-            tech: "user:{id}:available"
-          },
-          {
-            id: "c9", x: 20, y: 174, w: 150, h: 72, kind: "decision",
-            title: "满 $20 且已绑卡？", sub: "校验提现条件",
-            route: "/me 申请提现校验",
-            rule: "须可提现余额 >= $20 且已完成收款通道 KYC，未满足则引导去绑定收款账户。",
-            tech: "payout_accounts.status"
-          },
-          {
-            id: "c10", x: 20, y: 334, w: 188, h: 64, kind: "accent",
-            title: "绑定双提现通道", sub: "Stripe Connect / Payoneer",
-            route: "托管页面完成实名 KYC",
-            rule: "海外创作者主走 Stripe Connect Express；不支持地区（含大陆创作者）走 Payoneer 备用通道。",
-            tech: "PayoutProvider 适配器"
-          },
-          {
-            id: "c11", x: 252, y: 334, w: 192, h: 64, kind: "page",
-            title: "提现申请与复核", sub: "自动打款 / 大额人审",
-            route: "POST /api/payouts",
-            rule: "常规提现自动进入打款队列，单笔大额或首提触发运营后台人工复核。",
-            tech: "payouts · /admin/payouts"
-          },
-          {
-            id: "c12", x: 488, y: 334, w: 200, h: 64, kind: "ok",
-            title: "银行卡到账回写", sub: "记录流水号与税务表",
-            route: "Payout Webhook 回写",
-            rule: "打款成功写入外部流水号并邮件通知；Stripe 自动出具年度税务表格。",
-            tech: "payouts.external_id · Resend"
-          },
-          {
-            id: "c13", x: 732, y: 334, w: 228, h: 64, kind: "warn",
-            title: "贡献等级 XP 正循环", sub: "抽成 15% → 12% / 10%",
-            route: "非货币化声望系统",
-            rule: "凭真实 GMV 与口碑提升等级，换取抽成折扣与曝光加权；不可交易、不承诺兑币。",
-            tech: "contribution_events (append-only)"
-          }
-        ],
-        edges: [
-          { from: "c1", to: "c2", path: "M 170 60 L 214 60" },
-          { from: "c2", to: "c3", path: "M 380 60 L 424 60" },
-          { from: "c3", to: "c4", path: "M 594 60 L 638 60" },
-          { from: "c4", to: "c5", path: "M 794 60 L 836 60", label: "通过", lx: 815, ly: 52, color: "ok" },
-          { from: "c5", to: "c6", path: "M 898 90 L 898 210 L 808 210", label: "读者购买", lx: 856, ly: 148 },
-          { from: "c6", to: "c7", path: "M 638 210 L 594 210" },
-          { from: "c7", to: "c8", path: "M 424 210 L 380 210", label: "满7天", lx: 402, ly: 202, color: "ok" },
-          { from: "c8", to: "c9", path: "M 214 210 L 170 210" },
-          { from: "c9", to: "c10", path: "M 95 246 L 95 334", label: "未绑卡", lx: 102, ly: 294, color: "warn" },
-          { from: "c9", to: "c11", path: "M 150 246 L 150 288 L 348 288 L 348 334", label: "满足条件", lx: 256, ly: 280, color: "ok" },
-          { from: "c10", to: "c11", path: "M 208 366 L 252 366", label: "认证完成", lx: 230, ly: 358, dashed: true },
-          { from: "c11", to: "c12", path: "M 444 366 L 488 366", color: "ok" },
-          { from: "c6", to: "c13", path: "M 723 240 L 723 288 L 846 288 L 846 334", label: "真实成交记 XP", lx: 790, ly: 280, dashed: true, color: "warn" }
-        ],
-        mermaid: `flowchart TD
-  C1["创作者写文章/动态 /write"] --> C2["设置权限与价格 (单篇 $2.99+)"]
-  C2 --> C3["服务端物理拆分 free_body / paid_body"]
-  C3 --> C4["内容合规预审 (防暴富/违禁)"]
-  C4 -->|"通过"| C5["上线至广场与订阅流"]
-  C5 -->|"读者购买"| C6["复式账本入账 (只增不改)"]
-  C6 --> C7["收入冻结 7 天 (覆盖退款拒付)"]
-  C7 -->|"到期无争议"| C8["自动释放转可提现"]
-  C8 --> C9{"满 $20 且已绑收款？"}
-  C9 -->|"未绑卡"| C10["绑定 Stripe Connect / Payoneer"]
-  C10 -.->|"KYC 完成"| C11
-  C9 -->|"满足"| C11["提现申请与大额人工复核"]
-  C11 --> C12["打款到银行卡并回写流水号"]
-  C6 -.->|"累计真实贡献分"| C13["等级 XP 升级 (抽成优惠 + 曝光加权)"]`
-      },
-      {
-        id: "admin",
-        tab: "5. 审核与风控闭环",
-        title: "运营后台：内容红线拦截、拒付冲正、每日平账与审计日志",
-        subtitle: "核心目标：保护 Stripe 商户不被封号（拒付率 < 0.5%）、保证平台资金零错账",
-        viewBox: "0 0 980 435",
-        nodes: [
-          {
-            id: "a1", x: 20, y: 30, w: 174, h: 60, kind: "start",
-            title: "内容审核与举报入口", sub: "机审 · 举报 · DMCA",
-            route: "/admin/moderation",
-            rule: "涵盖发帖敏感词自动过滤、读者一键举报队列、以及海外版权方 DMCA 投诉通道。",
-            tech: "reports · 24h 响应 SLA"
-          },
-          {
-            id: "a2", x: 244, y: 24, w: 172, h: 72, kind: "decision",
-            title: "触犯合规红线？", sub: "暴富/侵权/违禁内容",
-            route: "Stripe 禁限类目规则库",
-            rule: "重点拦截「快速致富秘籍」、金融诈骗、成人违法或盗版内容，避免连累全站收款通道。",
-            tech: "机审模型 + 运营人工复审"
-          },
-          {
-            id: "a3", x: 468, y: 30, w: 184, h: 60, kind: "err",
-            title: "下架内容 / 冻结账号", sub: "必要时自动退还近期订单",
-            route: "POST /admin/posts/:id/takedown",
-            rule: "立即隐藏文章、暂停创作者提现、向受影响读者主动退款以防升级成银行卡拒付。",
-            tech: "audit_logs · 邮件通知"
-          },
-          {
-            id: "a4", x: 704, y: 30, w: 256, h: 60, kind: "ok",
-            title: "正常收录与推荐分发", sub: "进入探索页与本周飙升榜",
-            route: "posts.status = published",
-            rule: "健康优质内容获得推荐加权与搜索索引，形成正向内容生态。",
-            tech: "Redis 热门榜 · SEO Sitemap"
-          },
-          {
-            id: "a5", x: 20, y: 178, w: 174, h: 60, kind: "warn",
-            title: "交易反欺诈监听", sub: "Stripe Radar + 自有规则",
-            route: "支付与提现双节点拦截",
-            rule: "识别高风险盗刷卡、异常高频刷单、推广者自买自卖及 OFAC 制裁地区访问。",
-            tech: "Stripe Radar · WAF 地区策略"
-          },
-          {
-            id: "a6", x: 244, y: 172, w: 172, h: 72, kind: "decision",
-            title: "发生退款或拒付？", sub: "警戒线：拒付率 < 0.5%",
-            route: "Webhook 实时监控告警",
-            rule: "Stripe 拒付率超过 0.75% 将面临处罚，系统在 0.4% 即发告警并收紧风控。",
-            tech: "Sentry · 钉钉/Slack 告警"
-          },
-          {
-            id: "a7", x: 468, y: 178, w: 184, h: 60, kind: "err",
-            title: "自动撤权 + 冲正账本", sub: "扣回作者与推广待结余额",
-            route: "LedgerService.reverseOrder()",
-            rule: "立刻回收内容权限，按原分账比例向作者和推广者账本写入冲正负分录。",
-            tech: "entitlements 失效 · ledger_entries"
-          },
-          {
-            id: "a8", x: 704, y: 178, w: 256, h: 60, kind: "warn",
-            title: "若已提现则记负余额", sub: "后续收入自动抵扣并标红",
-            route: "风控黑名单联动",
-            rule: "创作者若在拒付前已提走款项，账户记负余额从后续订单抵扣，屡次触发封禁。",
-            tech: "negative_balance · 人工追责"
-          },
-          {
-            id: "a9", x: 20, y: 332, w: 290, h: 64, kind: "accent",
-            title: "每日自动全量平账任务", sub: "Stripe 实收净额 ≡ 复式账本总和",
-            route: "Daily Reconciliation Job",
-            rule: "凌晨拉取 Stripe 结算报表与本地复式账本逐笔核对，分毫差异即触发 P0 告警。",
-            tech: "BullMQ Cron · 财务对账表"
-          },
-          {
-            id: "a10", x: 344, y: 332, w: 292, h: 64, kind: "page",
-            title: "平台参数动态配置台", sub: "抽成 · 冻结期 · 最低价 · 屏蔽区",
-            route: "/admin/settings",
-            rule: "无需发版即可调整默认 15% 抽成、20% 推广分佣、7 天冻结期与地区访问白名单。",
-            tech: "platform_configs"
-          },
-          {
-            id: "a11", x: 670, y: 332, w: 290, h: 64, kind: "ok",
-            title: "审计日志与真实贡献留痕", sub: "为未来合规审计与海外演进保驾",
-            route: "append-only 不可篡改存储",
-            rule: "所有后台审核、提现审批与防女巫贡献分全量留痕，保持业务历史绝对干净。",
-            tech: "audit_logs · contribution_events"
-          }
-        ],
-        edges: [
-          { from: "a1", to: "a2", path: "M 194 60 L 244 60" },
-          { from: "a2", to: "a3", path: "M 416 60 L 468 60", label: "违规", lx: 442, ly: 52, color: "err" },
-          { from: "a2", to: "a4", path: "M 330 96 L 330 128 L 832 128 L 832 90", label: "合规通过", lx: 730, ly: 120, color: "ok" },
-          { from: "a5", to: "a6", path: "M 194 208 L 244 208" },
-          { from: "a6", to: "a7", path: "M 416 208 L 468 208", label: "是", lx: 442, ly: 200, color: "err" },
-          { from: "a7", to: "a8", path: "M 652 208 L 704 208", label: "余额不足", lx: 678, ly: 200, color: "warn" },
-          { from: "a3", to: "a7", path: "M 560 90 L 560 178", label: "主动退款", lx: 560, ly: 156, dashed: true, color: "err" },
-          { from: "a7", to: "a9", path: "M 560 238 L 560 282 L 165 282 L 165 332", dashed: true },
-          { from: "a9", to: "a10", path: "M 310 364 L 344 364" },
-          { from: "a10", to: "a11", path: "M 636 364 L 670 364" }
-        ],
-        mermaid: `flowchart TD
-  A1["内容审核 / 用户举报 / DMCA"] --> A2{"触犯合规红线？"}
-  A2 -->|"违规"| A3["下架内容 · 冻结提现 · 主动退款"]
-  A2 -->|"通过"| A4["正常分发并计入榜单"]
-  A5["Stripe Radar + 自有风控规则"] --> A6{"发生退款或拒付？"}
-  A6 -->|"是"| A7["自动撤权 + 复式账本冲正"]
-  A3 -.->|"触发退款"| A7
-  A7 -->|"已提现不足扣"| A8["记负余额 · 后续抵扣并告警"]
-  A7 -.-> A9["每日全量平账巡检"]
-  A9 --> A10["平台动态参数配置"]
-  A10 --> A11["审计日志与贡献留痕"]`
+        "id": "n3",
+        "x": 746,
+        "y": 38,
+        "w": 200,
+        "h": 78,
+        "kind": "ok",
+        "title": "收到公开更新",
+        "sub": "本地持久化",
+        "route": "/subscriptions/",
+        "rule": "新账号初始为空。取关后移除公开更新，有效专栏订阅独立保留。",
+        "tech": "本机静态演示 · 发现与关注"
       }
-    ];
+    ],
+    "edges": [
+      {
+        "to": "n1",
+        "path": "M 220 77 H 259",
+        "from": "n0"
+      },
+      {
+        "to": "n2",
+        "path": "M 462 77 H 501",
+        "from": "n1"
+      },
+      {
+        "to": "n3",
+        "path": "M 704 77 H 743",
+        "from": "n2"
+      }
+    ],
+    "mermaid": "flowchart LR\n  n0[\"发现作者\"]\n  n1[\"打开真实作品\"]\n  n2[\"免费关注\"]\n  n3[\"收到公开更新\"]\n  n0 --> n1\n  n1 --> n2\n  n2 --> n3"
+  },
+  {
+    "id": "flow1",
+    "tab": "样章与月付",
+    "title": "样章与月付",
+    "subtitle": "先读完整样章，再查看有明确期限的月付交付。",
+    "viewBox": "0 0 976 155",
+    "nodes": [
+      {
+        "id": "n0",
+        "x": 20,
+        "y": 38,
+        "w": 200,
+        "h": 78,
+        "kind": "start",
+        "title": "免费完整样章",
+        "sub": "匿名读完",
+        "route": "/p/p10/",
+        "rule": "每个试点专栏提供独立正文、可点击目录与最近更新时间。Wild Crumb 仅供关注。",
+        "tech": "本机静态演示 · 样章与月付"
+      },
+      {
+        "id": "n1",
+        "x": 262,
+        "y": 38,
+        "w": 200,
+        "h": 78,
+        "kind": "page",
+        "title": "核对交付",
+        "sub": "目录 / 最近更新",
+        "route": "作者主页 → 订阅",
+        "rule": "查看作者计划、到期日和停更处理。停更暂停新售，可延期或按披露规则申请退款。",
+        "tech": "本机静态演示 · 样章与月付"
+      },
+      {
+        "id": "n2",
+        "x": 504,
+        "y": 38,
+        "w": 200,
+        "h": 78,
+        "kind": "accent",
+        "title": "模拟收银台",
+        "sub": "人民币月付",
+        "route": "月付订阅弹窗",
+        "rule": "切换 Link、微信支付、支付宝或银行卡。到期手动续订，连续交付验证后再开放年付。",
+        "tech": "本机静态演示 · 样章与月付"
+      },
+      {
+        "id": "n3",
+        "x": 746,
+        "y": 38,
+        "w": 200,
+        "h": 78,
+        "kind": "ok",
+        "title": "同栏全文",
+        "sub": "按账号及专栏授权",
+        "route": "/p/p7/ → /p/p9/",
+        "rule": "同栏历史文章均可读，其他作者另订。平台会员与模板授权独立。",
+        "tech": "本机静态演示 · 样章与月付"
+      }
+    ],
+    "edges": [
+      {
+        "to": "n1",
+        "path": "M 220 77 H 259",
+        "from": "n0"
+      },
+      {
+        "to": "n2",
+        "path": "M 462 77 H 501",
+        "from": "n1"
+      },
+      {
+        "to": "n3",
+        "path": "M 704 77 H 743",
+        "from": "n2"
+      }
+    ],
+    "mermaid": "flowchart LR\n  n0[\"免费完整样章\"]\n  n1[\"核对交付\"]\n  n2[\"模拟收银台\"]\n  n3[\"同栏全文\"]\n  n0 --> n1\n  n1 --> n2\n  n2 --> n3"
+  },
+  {
+    "id": "flow2",
+    "tab": "会员与履历",
+    "title": "会员与履历",
+    "subtitle": "会员控制发布额度与合作请求；模板控制履历呈现。",
+    "viewBox": "0 0 976 155",
+    "nodes": [
+      {
+        "id": "n0",
+        "x": 20,
+        "y": 38,
+        "w": 200,
+        "h": 78,
+        "kind": "start",
+        "title": "平台会员",
+        "sub": "¥50 / 季 · ¥100 / 年",
+        "route": "/me/",
+        "rule": "普通用户每月 3 条，会员 20 条。上海自然月，发布成功扣次，保留草稿。",
+        "tech": "本机静态演示 · 会员与履历"
+      },
+      {
+        "id": "n1",
+        "x": 262,
+        "y": 38,
+        "w": 200,
+        "h": 78,
+        "kind": "page",
+        "title": "合作请求",
+        "sub": "开放合作作者",
+        "route": "/u/:handle/",
+        "rule": "游客登录后续做。非会员见权益对比；会员用站内表单。作者可关闭接洽。",
+        "tech": "本机静态演示 · 会员与履历"
+      },
+      {
+        "id": "n2",
+        "x": 504,
+        "y": 38,
+        "w": 200,
+        "h": 78,
+        "kind": "accent",
+        "title": "编辑与试穿",
+        "sub": "三种布局",
+        "route": "/u/linusbuild/ → 个人履历",
+        "rule": "免费基础履历，项目作品集 ¥39，顾问履历 ¥59。对比使用本人同一份资料。",
+        "tech": "本机静态演示 · 会员与履历"
+      },
+      {
+        "id": "n3",
+        "x": 746,
+        "y": 38,
+        "w": 200,
+        "h": 78,
+        "kind": "ok",
+        "title": "应用或恢复",
+        "sub": "按账号授权",
+        "route": "模板收银台",
+        "rule": "一次购买后自行应用，恢复基础样式仍保留资料与授权。",
+        "tech": "本机静态演示 · 会员与履历"
+      }
+    ],
+    "edges": [
+      {
+        "to": "n1",
+        "path": "M 220 77 H 259",
+        "from": "n0"
+      },
+      {
+        "to": "n3",
+        "path": "M 704 77 H 743",
+        "from": "n2"
+      }
+    ],
+    "mermaid": "flowchart LR\n  n0[\"平台会员\"]\n  n1[\"合作请求\"]\n  n2[\"编辑与试穿\"]\n  n3[\"应用或恢复\"]\n  n0 --> n1\n  n2 --> n3"
+  },
+  {
+    "id": "flow3",
+    "tab": "分享与推广联盟",
+    "title": "分享与推广联盟",
+    "subtitle": "普通分享直接回原对象，一级新客首次有效月付进入试点账本。",
+    "viewBox": "0 0 976 155",
+    "nodes": [
+      {
+        "id": "n0",
+        "x": 20,
+        "y": 38,
+        "w": 200,
+        "h": 78,
+        "kind": "start",
+        "title": "独立联盟注册",
+        "sub": "页脚入口",
+        "route": "/earn/",
+        "rule": "昵称、邮箱与演示密码；支付宝、银行卡或 PayPal 收款可后补。",
+        "tech": "本机静态演示 · 分享与推广联盟"
+      },
+      {
+        "id": "n1",
+        "x": 262,
+        "y": 38,
+        "w": 200,
+        "h": 78,
+        "kind": "page",
+        "title": "链接与优惠码",
+        "sub": "分享原文 / 海报",
+        "route": "作品分享弹窗",
+        "rule": "微信、朋友圈与其他渠道。已开通联盟的分享链接自动附带专属 ref。",
+        "tech": "本机静态演示 · 分享与推广联盟"
+      },
+      {
+        "id": "n2",
+        "x": 504,
+        "y": 38,
+        "w": 200,
+        "h": 78,
+        "kind": "accent",
+        "title": "有效新客首订",
+        "sub": "首次有效归因",
+        "route": "月付收银台",
+        "rule": "按 30 天归因窗记录。排除自购、续订、取消付款、会员和模板费用。",
+        "tech": "本机静态演示 · 分享与推广联盟"
+      },
+      {
+        "id": "n3",
+        "x": 746,
+        "y": 38,
+        "w": 200,
+        "h": 78,
+        "kind": "ok",
+        "title": "核算佣金",
+        "sub": "观察期 → 可申请",
+        "route": "/earn/",
+        "rule": "以 ¥19.90 为例，渠道 ¥0.40、作者 ¥16.57、推广 ¥0.59、平台余 ¥2.34。",
+        "tech": "本机静态演示 · 分享与推广联盟"
+      }
+    ],
+    "edges": [
+      {
+        "to": "n1",
+        "path": "M 220 77 H 259",
+        "from": "n0"
+      },
+      {
+        "to": "n2",
+        "path": "M 462 77 H 501",
+        "from": "n1"
+      },
+      {
+        "to": "n3",
+        "path": "M 704 77 H 743",
+        "from": "n2"
+      }
+    ],
+    "mermaid": "flowchart LR\n  n0[\"独立联盟注册\"]\n  n1[\"链接与优惠码\"]\n  n2[\"有效新客首订\"]\n  n3[\"核算佣金\"]\n  n0 --> n1\n  n1 --> n2\n  n2 --> n3"
+  },
+  {
+    "id": "flow4",
+    "tab": "站长合并复核",
+    "title": "站长合并复核",
+    "subtitle": "用户与站长围绕同一申请号查看原单、补件与凭证。",
+    "viewBox": "0 0 976 155",
+    "nodes": [
+      {
+        "id": "n0",
+        "x": 20,
+        "y": 38,
+        "w": 200,
+        "h": 78,
+        "kind": "start",
+        "title": "锁定并合并",
+        "sub": "同一收款人",
+        "route": "/earn/ 或 /me/",
+        "rule": "可申请明细只进入一张在途单；生成申请号，展示负责站长、替补与演示工作码。",
+        "tech": "本机静态演示 · 站长合并复核"
+      },
+      {
+        "id": "n1",
+        "x": 262,
+        "y": 38,
+        "w": 200,
+        "h": 78,
+        "kind": "page",
+        "title": "逐笔复核",
+        "sub": "关联原单",
+        "route": "站长视角 → /me/",
+        "rule": "核对原单与金额。要求补件须填写原因；申请人可在站内补件与申诉。",
+        "tech": "本机静态演示 · 站长合并复核"
+      },
+      {
+        "id": "n2",
+        "x": 504,
+        "y": 38,
+        "w": 200,
+        "h": 78,
+        "kind": "accent",
+        "title": "审核通过",
+        "sub": "待打款",
+        "route": "站长复核工作台",
+        "rule": "收款人可查进度。首次响应目标 2 个工作日，首轮零押金。",
+        "tech": "本机静态演示 · 站长合并复核"
+      },
+      {
+        "id": "n3",
+        "x": 746,
+        "y": 38,
+        "w": 200,
+        "h": 78,
+        "kind": "ok",
+        "title": "凭证与尾款",
+        "sub": "已结算",
+        "route": "登记打款凭证",
+        "rule": "记录流水尾号并防重。试点退出免门槛清算，预计 15 个工作日，观察期结束后补结。",
+        "tech": "本机静态演示 · 站长合并复核"
+      }
+    ],
+    "edges": [
+      {
+        "to": "n1",
+        "path": "M 220 77 H 259",
+        "from": "n0"
+      },
+      {
+        "to": "n2",
+        "path": "M 462 77 H 501",
+        "from": "n1"
+      },
+      {
+        "to": "n3",
+        "path": "M 704 77 H 743",
+        "from": "n2"
+      }
+    ],
+    "mermaid": "flowchart LR\n  n0[\"锁定并合并\"]\n  n1[\"逐笔复核\"]\n  n2[\"审核通过\"]\n  n3[\"凭证与尾款\"]\n  n0 --> n1\n  n1 --> n2\n  n2 --> n3"
+  }
+];
 
     let activeFlowId = FLOWS[0].id;
     let selectedNodeId = null;

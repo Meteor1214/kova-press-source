@@ -1,42 +1,38 @@
 "use client";
-
-import { Inbox } from "lucide-react";
+import Link from "next/link";
 import { items } from "@/lib/mock";
+import { reader, subscribed } from "@/lib/demo";
 import { FeedCard } from "@/components/feed-card";
-import { RightRail } from "@/components/right-rail";
 import { useDemo } from "@/components/demo-context";
-import { PageHeader } from "@/components/ui";
-
+import { Gate } from "@/components/ui";
 export default function Subscriptions() {
-  const { loggedIn, openLogin } = useDemo();
-  const list = items.filter((i) => ["linusbuild", "promptlab", "noraarchive", "slowmiles"].includes(i.author));
-
+  const { s } = useDemo();
+  const list = [...s.published, ...items].filter(
+    (i) =>
+      subscribed(s, i.author) ||
+      (s.following.includes(i.author) && i.access !== "members"),
+  );
   return (
     <main>
-      <PageHeader title="我的订阅" subtitle="按时间线阅读你已关注的专栏与付费订阅更新" />
-      {loggedIn ? (
-        <div className="flex items-start gap-8">
-          <div className="min-w-0 flex-1">
-            {list.map((it) => (
-              <FeedCard key={it.id} item={it} />
-            ))}
-          </div>
-          <RightRail />
+      <div className="page-heading">
+        <h1>我的订阅</h1>
+      </div>
+      {!reader(s) ? (
+        <Gate title="登录后查看订阅收件箱" />
+      ) : list.length ? (
+        <div className="gallery">
+          {list.map((i) => (
+            <FeedCard item={i} key={i.id} />
+          ))}
         </div>
       ) : (
-        <div className="card-elevated mx-auto max-w-xl rounded-3xl px-6 py-20 text-center">
-          <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-brand-soft text-brand">
-            <Inbox size={22} />
-          </div>
-          <h2 className="font-editorial mt-4 text-2xl font-bold">登录后查看你的订阅收件箱</h2>
-          <p className="mt-2 text-sm text-muted">你订阅的独立专栏、专享长文与视觉笔记都会按时间聚合在这里。</p>
-          <button
-            onClick={openLogin}
-            className="mt-6 rounded-full bg-brand px-7 py-2.5 text-sm font-semibold text-brand-fg hover:bg-brand-hover"
-          >
-            使用 X 登录
-          </button>
-        </div>
+        <section className="panel empty">
+          <h2>收件箱还是空的</h2>
+          <p>关注作者后，公开更新会出现在这里。</p>
+          <Link className="btn" href="/">
+            发现作者
+          </Link>
+        </section>
       )}
     </main>
   );

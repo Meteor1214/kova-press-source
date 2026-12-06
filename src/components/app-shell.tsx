@@ -1,243 +1,196 @@
 "use client";
-
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import clsx from "clsx";
-import {
-  Check,
-  CircleDollarSign,
-  Compass,
-  Feather,
-  Inbox,
-  LayoutGrid,
-  Moon,
-  Sun,
-  Wallet,
-  X,
-} from "lucide-react";
-import { useDemo } from "./demo-context";
-import { Brand, GoogleLogo, XLogo } from "./ui";
+import { useState } from "react";
+import { Feather, Moon, RotateCcw, Sun } from "lucide-react";
+import { member, reader, roles, selectRole, type Role } from "@/lib/demo";
+import { change, useDemo } from "./demo-context";
+import { Brand, Dialog, QR } from "./ui";
 
 const nav = [
-  { href: "/", label: "广场", icon: LayoutGrid },
-  { href: "/subscriptions", label: "订阅", icon: Inbox },
-  { href: "/explore", label: "精选", icon: Compass },
-  { href: "/earn", label: "分享赚钱", icon: CircleDollarSign, earn: true },
-  { href: "/me", label: "我的", icon: Wallet },
+  ["/", "广场"],
+  ["/explore/", "探索"],
+  ["/subscriptions/", "我的订阅"],
+  ["/me/", "我的"],
 ];
-
-function TopNav() {
-  const path = usePathname();
-  const { loggedIn, setLoggedIn, theme, toggleTheme, openLogin, requireLogin } = useDemo();
-
+function Login() {
+  const { closeLogin, login } = useDemo();
+  const [method, setMethod] = useState("微信扫码"),
+    [target, setTarget] = useState(""),
+    [sent, setSent] = useState(""),
+    [code, setCode] = useState(""),
+    [error, setError] = useState("");
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-6">
-        <div className="flex items-center gap-7">
-          <Link href="/" className="shrink-0">
+    <Dialog title="登录 Kova Press" onClose={closeLogin}>
+      <div className="tabs">
+        {["微信扫码", "手机号验证码", "邮箱验证码"].map((m) => (
+          <button
+            aria-pressed={method === m}
+            key={m}
+            onClick={() => {
+              setMethod(m);
+              setTarget("");
+              setSent("");
+              setError("");
+              setCode("");
+            }}
+          >
+            {m}
+          </button>
+        ))}
+      </div>
+      {method === "微信扫码" ? (
+        <div className="empty">
+          <QR value="KOVA-DEMO-WECHAT-LOGIN" label="微信演示登录码" />
+          <p>演示扫码登录</p>
+          <button className="btn primary" onClick={login}>
+            模拟扫码成功
+          </button>
+        </div>
+      ) : (
+        <form
+          className="form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (sent !== target) {
+              setSent(target);
+              setError("");
+              return;
+            }
+            if (code !== "123456") {
+              setError("请输入演示验证码 123456");
+              return;
+            }
+            void login();
+          }}
+        >
+          <label>
+            {method === "手机号验证码" ? "手机号" : "邮箱"}
+            <input
+              required
+              value={target}
+              onChange={(e) => setTarget(e.target.value)}
+              type={method === "手机号验证码" ? "tel" : "email"}
+              pattern={method === "手机号验证码" ? "1[0-9]{10}" : undefined}
+            />
+          </label>
+          {sent && sent === target && (
+            <label>
+              验证码
+              <input
+                required
+                inputMode="numeric"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                placeholder="演示验证码 123456"
+              />
+            </label>
+          )}
+          {error && <p role="alert">{error}</p>}
+          <button className="btn primary">
+            {sent && sent === target ? "验证并登录" : "获取演示验证码"}
+          </button>
+        </form>
+      )}
+      <small>本机演示账号为 Linus Zhou，登录后继续刚才的操作。</small>
+    </Dialog>
+  );
+}
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const { s, message, loginOpen, requireReader, reset } = useDemo(),
+    path = usePathname();
+  const links = nav.map(([url, label]) => (
+    <Link
+      key={url}
+      aria-current={
+        path.replace(/\/$/, "") === url.replace(/\/$/, "") ? "page" : undefined
+      }
+      href={url}
+    >
+      {label}
+    </Link>
+  ));
+  return (
+    <>
+      <header className="masthead">
+        <div className="mast-inner">
+          <Link href="/" aria-label="Kova Press 首页">
             <Brand />
           </Link>
-          <nav className="hidden items-center gap-1 rounded-full border border-line bg-surface p-1 md:flex">
-            {nav.map((n) => {
-              const active = n.href === "/" ? path === "/" : path.startsWith(n.href);
-              return (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  className={clsx(
-                    "flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm transition",
-                    active
-                      ? "bg-text font-semibold text-bg"
-                      : n.earn
-                        ? "font-medium text-earn hover:bg-earn-soft"
-                        : "text-muted hover:bg-surface-2 hover:text-text",
-                  )}
-                >
-                  {n.earn && <CircleDollarSign size={14} />}
-                  {n.label}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <div className="hidden items-center rounded-full border border-line bg-surface p-0.5 text-xs sm:flex">
-            <button
-              onClick={() => setLoggedIn(false)}
-              className={clsx(
-                "rounded-full px-2.5 py-1 transition",
-                !loggedIn ? "bg-surface-2 font-semibold text-text" : "text-muted hover:text-text",
-              )}
+          <nav className="desktop-nav">{links}</nav>
+          <div className="tools">
+            <select
+              aria-label="演示视角"
+              title="演示视角"
+              value={s.role === "平台会员" && !member(s) ? "普通用户" : s.role}
+              onChange={(e) => {
+                const role = e.currentTarget.value as Role;
+                void change((d) => selectRole(d, role));
+              }}
             >
-              游客
+              {roles.map((r) => (
+                <option key={r}>{r}</option>
+              ))}
+            </select>
+            <button
+              className="icon"
+              aria-label="重置演示状态"
+              title="重置演示状态"
+              onClick={reset}
+            >
+              <RotateCcw size={15} />
             </button>
             <button
-              onClick={() => setLoggedIn(true)}
-              className={clsx(
-                "rounded-full px-2.5 py-1 transition",
-                loggedIn ? "bg-brand font-semibold text-brand-fg" : "text-muted hover:text-text",
-              )}
-            >
-              已登录
-            </button>
-          </div>
-
-          <button
-            onClick={toggleTheme}
-            title={theme === "light" ? "切换暗色模式" : "切换暖白纸感"}
-            className="grid h-9 w-9 place-items-center rounded-full border border-line bg-surface text-muted transition hover:text-text"
-          >
-            {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
-          </button>
-
-          <Link
-            href={loggedIn ? "/write" : "#"}
-            onClick={(e) => {
-              if (!loggedIn) {
-                e.preventDefault();
-                requireLogin();
+              className="icon"
+              aria-label="切换主题"
+              onClick={() =>
+                change((d) => {
+                  d.dark = !d.dark;
+                })
               }
-            }}
-            className="hidden items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-fg transition hover:bg-brand-hover sm:inline-flex"
-          >
-            <Feather size={15} />
-            发布
-          </Link>
-
-          {loggedIn ? (
-            <Link
-              href="/u/linusbuild"
-              className="flex items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-3 transition hover:border-muted/50"
             >
-              <img src="/av/4.jpg" alt="" className="h-7 w-7 rounded-full object-cover" />
-              <span className="hidden text-sm font-medium lg:inline">Linus</span>
-            </Link>
-          ) : (
-            <button
-              onClick={openLogin}
-              className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold transition hover:bg-surface-2"
-            >
-              登录
+              {s.dark ? <Sun size={17} /> : <Moon size={17} />}
             </button>
-          )}
+            <Link className="btn write-link" href="/write/">
+              <Feather size={14} /> 创作
+            </Link>
+            {reader(s) ? (
+              <Link href="/u/linusbuild/" aria-label="我的主页">
+                <img className="avatar" src="/av/4.jpg" alt="" />
+              </Link>
+            ) : s.role === "游客" ? (
+              <button
+                className="btn primary"
+                onClick={() => requireReader(() => {})}
+              >
+                登录
+              </button>
+            ) : null}
+          </div>
         </div>
-      </div>
-    </header>
-  );
-}
-
-function MobileBar() {
-  const path = usePathname();
-  return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-line bg-surface/95 py-2 backdrop-blur md:hidden">
-      {nav.map((n) => {
-        const Icon = n.icon;
-        const active = n.href === "/" ? path === "/" : path.startsWith(n.href);
-        return (
-          <Link
-            key={n.href}
-            href={n.href}
-            className={clsx("flex flex-col items-center gap-0.5 text-[11px]", active ? "font-semibold text-brand" : "text-muted")}
-          >
-            <Icon size={20} />
-            {n.label}
+        <nav className="mobile-nav">
+          {links}
+          <Link href="/write/">创作</Link>
+        </nav>
+      </header>
+      <div className="canvas">{children}</div>
+      <footer>
+        <div className="foot-inner">
+          <Link href="/">
+            <Brand />
           </Link>
-        );
-      })}
-    </nav>
-  );
-}
-
-function LoginModal() {
-  const { loginOpen, closeLogin, setLoggedIn, toast } = useDemo();
-  if (!loginOpen) return null;
-  const login = () => {
-    setLoggedIn(true);
-    closeLogin();
-    toast("欢迎回到 Kova（已切换为演示登录态）");
-  };
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm" onClick={closeLogin}>
-      <div className="float-elevated relative w-full max-w-[420px] rounded-3xl p-8" onClick={(e) => e.stopPropagation()}>
-        <button onClick={closeLogin} className="absolute right-5 top-5 rounded-full p-1 text-muted hover:bg-surface-2 hover:text-text">
-          <X size={18} />
-        </button>
-        <Brand />
-        <h2 className="font-editorial mt-6 text-2xl font-bold">登录 Kova</h2>
-        <p className="mt-1.5 text-sm leading-relaxed text-muted">
-          使用 X 账号一键加入，订阅独立创作者、解锁深度内容，或分享链接赚取佣金。
-        </p>
-        <div className="mt-6 flex flex-col gap-2.5">
-          <button
-            onClick={login}
-            className="flex items-center justify-center gap-2.5 rounded-xl bg-text py-3 text-sm font-semibold text-bg transition hover:opacity-90"
-          >
-            <XLogo className="h-4 w-4" /> 使用 X 账号继续
-          </button>
-          <button
-            onClick={login}
-            className="flex items-center justify-center gap-2.5 rounded-xl border border-line bg-surface py-3 text-sm font-semibold transition hover:bg-surface-2"
-          >
-            <GoogleLogo className="h-4 w-4" /> 使用 Google 账号继续
-          </button>
-          <div className="my-2 flex items-center gap-3 text-xs text-muted">
-            <div className="h-px flex-1 bg-line" /> 或通过邮箱免密登录 <div className="h-px flex-1 bg-line" />
-          </div>
-          <input
-            placeholder="name@example.com"
-            className="rounded-xl border border-line bg-bg px-4 py-3 text-sm outline-none focus:border-brand"
-          />
-          <button
-            onClick={login}
-            className="rounded-xl bg-brand py-3 text-sm font-semibold text-brand-fg transition hover:bg-brand-hover"
-          >
-            发送登录链接
-          </button>
-        </div>
-        <p className="mt-5 text-center text-xs text-muted">继续即代表你已满 18 周岁并同意《服务条款》与《隐私政策》</p>
-      </div>
-    </div>
-  );
-}
-
-function Toasts() {
-  const { toasts } = useDemo();
-  return (
-    <div className="pointer-events-none fixed bottom-20 left-1/2 z-[60] flex -translate-x-1/2 flex-col items-center gap-2 md:bottom-8">
-      {toasts.map((t) => (
-        <div key={t.id} className="flex items-center gap-2 rounded-full bg-text px-4 py-2.5 text-sm font-medium text-bg shadow-2xl">
-          <Check size={15} /> {t.text}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export function AppShell({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex min-h-screen flex-col">
-      <TopNav />
-      <div className="mx-auto w-full max-w-[1360px] flex-1 px-4 pb-24 pt-6 sm:px-6 md:pb-16">{children}</div>
-      <footer className="hidden border-t border-line py-8 text-xs text-muted md:block">
-        <div className="mx-auto flex max-w-[1360px] items-center justify-between px-6">
-          <div className="flex items-center gap-3">
-            <Brand small />
-            <span>· 独立创作者出版与分享分佣社区</span>
-          </div>
-          <div className="flex gap-5">
-            <span>服务条款</span>
-            <span>隐私政策</span>
-            <span>创作者协议</span>
-            <span>退款政策</span>
-            <span>DMCA</span>
-            <span>© 2026 Kova Press</span>
-          </div>
+          <small>独立创作者出版社区 · 静态演示</small>
+          <Link className="gift" href="/earn/">
+            🎁 加入推广赚佣金
+          </Link>
         </div>
       </footer>
-      <MobileBar />
-      <LoginModal />
-      <Toasts />
-    </div>
+      {loginOpen && <Login />}
+      {message && (
+        <div className="toast" role="status">
+          {message}
+        </div>
+      )}
+    </>
   );
 }

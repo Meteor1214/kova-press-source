@@ -5,11 +5,15 @@ import { ModalProvider } from "@/components/modals";
 import { AppShell } from "@/components/app-shell";
 
 export const metadata: Metadata = {
-  title: "Kova · 独立创作者订阅与分享广场",
-  description: "面向全球创作者的数字出版社区：瀑布流发现、专栏订阅、单篇付费与一级分享赚钱",
+  title: "Kova Press · 独立创作者出版社区",
+  description: "阅读独立作者的完整样章，发现月付专栏、视觉手记与个人作品集。",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="zh-CN" className="h-full antialiased">
       <body className="min-h-full">

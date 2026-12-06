@@ -1,0 +1,29 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/3ilrir9lfwdsw.js"
+3:"/_next/static/chunks/2s2oh2w5qfhgo.js"
+4:I[96293,["$2","$3"],"DemoProvider"]
+5:I[30781,["$2","$3"],"ModalProvider"]
+6:I[63141,["$2","$3"],"AppShell"]
+7:I[90743,["$2","$3"],"default"]
+8:I[96700,["$2","$3"],"default"]
+e:I[90944,["$2","$3"],"OutletBoundary"]
+f:"$Sreact.suspense"
+11:"ViewportBoundary"
+12:I[90944,["$2","$3"],"$11"]
+14:"MetadataBoundary"
+15:I[90944,["$2","$3"],"$14"]
+17:I[47536,["$2","$3"],"default",1]
+:HL["/_next/static/chunks/0gmt17z1hylcp.css","style"]
+a:X
+c:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":["$Ld",[["$","script","script-0",{"src":"/_next/static/chunks/2ordm1fjdx6cy.js","async":true,"nonce":"$undefined"}]],["$","$Le",null,{"children":["$","$f",null,{"name":"Next.MetadataOutlet","children":"$@10"}]}]]}],"p":false,"v":null}}]]
+b:[["children",{"s":{"n":"id","t":"d","k":"p11","s":[]},"h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L7",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L8",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$a"},"c":"$Qc"}]]
+9:[["children",{"s":"p","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L7",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L8",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$a"},"c":"$Qb"}]]
+0:{"P":null,"c":["","p","p11",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0gmt17z1hylcp.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/_next/static/chunks/3ilrir9lfwdsw.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/_next/static/chunks/2s2oh2w5qfhgo.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"zh-CN","className":"h-full antialiased","children":["$","body",null,{"className":"min-h-full","children":["$","$L4",null,{"children":["$","$L5",null,{"children":["$","$L6",null,{"children":["$","$L7",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L8",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]}]}]}]]}],"p":false,"v":null},"c":"$Q9"},"h":{"r":["$","$1","h",{"children":[null,["$","$L12",null,{"children":"$L13"}],["$","$L15",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$f",null,{"name":"Next.Metadata","children":"$L16"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$17",[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0gmt17z1hylcp.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"ZWquuB9a1rFR9C0ObKHGP"}
+18:"/_next/static/chunks/2ordm1fjdx6cy.js"
+19:I[64794,["$2","$3","$18"],"PostView"]
+a:C
+d:["$","$L19",null,{"item":{"id":"p11","author":"linusbuild","kind":"post","access":"sample","title":"一个人的产品，先记一周工时","text":"把空白工时表贴在屏幕旁，第一次看清一个小工具真正花掉的晚上。","cover":"/img/17.jpg","date":"2026-12-05T10:10:00+08:00","likes":176,"weekViews":381,"body":["周一的记录只有两行：修复日历导出、回复重复排班。到了周五，后者已经占了三晚。我原本以为最贵的是云主机；把维护过程按照十分钟一个格子涂色之后，最深的那一列是解释产品的时间。","我把工时分成开发、回复和恢复三类。恢复包括找回上下文：每次放下代码去帮用户对账，回来时重新读的十分钟也要算。粗糙的记录比猜测精确到分钟更有用。","第二周只改了一个地方：在导出前预览第一行，并把时区写在旁边。客服信件里关于日期偏移的问题消失了，关于缺失姓名的问题还在，于是下一个版本才轮到姓名提示。","这份表最后成为定价的附件。每个客户带来的维护开销并不相同，把最常用的功能做得可解释，比继续往套餐里塞功能更能留住自己的晚上。"]}}]
+13:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+1a:I[9492,["$2","$3"],"IconMark"]
+10:null
+16:[["$","title","0",{"children":"Kova Press · 独立创作者出版社区"}],["$","meta","1",{"name":"description","content":"阅读独立作者的完整样章，发现月付专栏、视觉手记与个人作品集。"}],["$","link","2",{"rel":"icon","href":"/favicon.ico?favicon.117ezoe8m31dk.ico","sizes":"48x48","type":"image/x-icon"}],["$","$L1a","3",{}]]
