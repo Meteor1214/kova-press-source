@@ -1,25 +1,35 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { catalogue, getItem, pathFor, type Creator } from "@/lib/mock";
+import { pathFor, type Creator, type Item } from "@/lib/mock";
 import { reader, templates, type Resume, type Template } from "@/lib/demo";
 import { change, useDemo } from "./demo-context";
 import { useModal } from "./modals";
+import { ResumeStory, storyFor } from "./resume-story";
+import { Photo } from "./article-body";
+
 function ResumeCard({
   c,
   data,
   style,
+  works,
 }: {
   c: Creator;
   data: Resume;
   style: Template;
+  works: Item[];
 }) {
-  const work = getItem(data.featured),
+  const work = works.find((item) => item.id === data.featured),
     open = useModal();
+  if (style === "基础履历") {
+    return <ResumeStory c={c} data={data} works={works} featured={work} />;
+  }
   return (
     <div className={"resume-card layout-" + templates.indexOf(style)}>
       {style === "项目作品集" && work && (
-        <img className="resume-cover" src={work.cover} alt="代表作封面" />
+        <div className="resume-cover">
+          <Photo src={work.cover} alt="代表作封面" />
+        </div>
       )}
       <div className="resume-inner">
         <small>
@@ -46,12 +56,12 @@ function ResumeCard({
         )}
         {style === "项目作品集" && (
           <div className="case-grid">
-            {catalogue(c.handle)
+            {works
               .filter((i) => i.id !== data.featured)
               .slice(0, 2)
               .map((i) => (
                 <Link key={i.id} href={pathFor(i)}>
-                  <img src={i.cover} alt="" />
+                  <Photo src={i.cover} />
                   <b>{i.title}</b>
                 </Link>
               ))}
@@ -75,22 +85,22 @@ function ResumeCard({
     </div>
   );
 }
-export function ResumePanel({ c }: { c: Creator }) {
+export function ResumePanel({ c, works }: { c: Creator; works: Item[] }) {
   const { s, toast } = useDemo(),
     open = useModal(),
     own = reader(s) && c.handle === "linusbuild";
   const data =
     c.handle === "linusbuild"
-      ? s.resume
+      ? { headline: "从一个小工具开始，\n记下独立开发的日常。", ...s.resume }
       : {
-          intro: c.bio,
-          experience: catalogue(c.handle)
+          ...storyFor(c),
+          experience: works
             .slice(-2)
             .reverse()
             .map((i) => i.date.slice(0, 10) + " · 发表《" + i.title + "》")
             .join("\n"),
           service: c.contact ? c.field + "项目合作" : "",
-          featured: catalogue(c.handle)[0].id,
+          featured: works[0]?.id ?? "",
           publicExperience: true,
           publicService: true,
         };
@@ -125,6 +135,62 @@ export function ResumePanel({ c }: { c: Creator }) {
                 toast("履历已保存");
               }}
             >
+              <label>
+                履历封面
+                <select
+                  aria-label="履历封面"
+                  value={edit.coverId ?? ""}
+                  onChange={(e) =>
+                    setEdit({ ...edit, coverId: e.target.value })
+                  }
+                >
+                  <option value="">跟随代表作</option>
+                  <option value="light">光影长阶 · 预设</option>
+                  <option value="plain">纯色</option>
+                  <optgroup label="从我的作品选图">
+                    {works
+                      .filter((item) => item.cover)
+                      .map((item) => (
+                        <option value={item.id} key={item.id}>
+                          {item.title}
+                        </option>
+                      ))}
+                  </optgroup>
+                </select>
+              </label>
+              <div className="two-col">
+                <label>
+                  职业
+                  <input
+                    maxLength={12}
+                    placeholder={c.field}
+                    value={edit.occupation ?? ""}
+                    onChange={(e) =>
+                      setEdit({ ...edit, occupation: e.target.value })
+                    }
+                  />
+                </label>
+                <label>
+                  所在城市
+                  <input
+                    maxLength={12}
+                    placeholder="选填"
+                    value={edit.city ?? ""}
+                    onChange={(e) => setEdit({ ...edit, city: e.target.value })}
+                  />
+                </label>
+              </div>
+              <label>
+                故事标题
+                <textarea
+                  rows={2}
+                  value={edit.headline ?? ""}
+                  placeholder="换行可分成两行显示"
+                  onChange={(e) =>
+                    setEdit({ ...edit, headline: e.target.value })
+                  }
+                />
+              </label>
               {(
                 [
                   ["intro", "简介"],
@@ -148,18 +214,54 @@ export function ResumePanel({ c }: { c: Creator }) {
                 代表作
                 <select
                   value={edit.featured}
-                  onChange={(e) =>
-                    setEdit({ ...edit, featured: e.target.value })
-                  }
+                  onChange={(e) => {
+                    const featured = e.target.value;
+                    setEdit({
+                      ...edit,
+                      featured,
+                      companion:
+                        featured === edit.companion
+                          ? undefined
+                          : edit.companion,
+                    });
+                  }}
                 >
                   <option value="">隐藏代表作</option>
-                  {catalogue(c.handle).map((i) => (
+                  {works.map((i) => (
                     <option value={i.id} key={i.id}>
                       {i.title}
                     </option>
                   ))}
                 </select>
               </label>
+              {edit.featured && (
+                <label>
+                  第二张配图
+                  <select
+                    value={edit.companion ?? "auto"}
+                    onChange={(e) =>
+                      setEdit({
+                        ...edit,
+                        companion:
+                          e.target.value === "auto"
+                            ? undefined
+                            : e.target.value,
+                      })
+                    }
+                  >
+                    <option value="auto">自动搭配另一篇作品</option>
+                    <option value="">仅展示代表作</option>
+                    {works
+                      .filter((i) => i.id !== edit.featured && i.cover)
+                      .map((i) => (
+                        <option value={i.id} key={i.id}>
+                          {i.title}
+                        </option>
+                      ))}
+                  </select>
+                  <small>基础履历使用作品封面配图，点击图片可阅读原作。</small>
+                </label>
+              )}
               <div className="row">
                 {(
                   [
@@ -252,12 +354,19 @@ export function ResumePanel({ c }: { c: Creator }) {
       )}
       <div className={own && compare ? "resume-compare" : ""}>
         {(own && compare ? templates : [own ? preview : applied]).map((t) => (
-          <ResumeCard
-            key={t}
-            c={c}
-            style={t}
-            data={edit && own ? edit : data}
-          />
+          <div key={t} className="resume-preview">
+            {own && compare && t === "基础履历" && (
+              <small>
+                {t} · {c.field}
+              </small>
+            )}
+            <ResumeCard
+              c={c}
+              style={t}
+              works={works}
+              data={edit && own ? edit : data}
+            />
+          </div>
         ))}
       </div>
     </section>

@@ -8,7 +8,8 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { initial, monthKey, reader, selectRole, type State } from "@/lib/demo";
+import { clearPhotos } from "@/lib/photos";
+import { initial, reader, selectRole, type State } from "@/lib/demo";
 
 const KEY = "kova-cn-demo-v2";
 const notify = () => window.dispatchEvent(new Event("kova-change"));
@@ -31,7 +32,6 @@ function decode(raw: string | null): State {
 export function change(edit: (s: State) => void) {
   const run = () => {
     const s = decode(snapshot());
-    if (!s.firstMonth) s.firstMonth = monthKey();
     edit(s);
     localStorage.setItem(KEY, JSON.stringify(s));
     notify();
@@ -109,11 +109,8 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
         requireReader,
         reset: async () => {
           closeLogin();
-          await change((d) =>
-            Object.assign(d, structuredClone(initial), {
-              firstMonth: monthKey(),
-            }),
-          );
+          await change((d) => Object.assign(d, structuredClone(initial)));
+          await clearPhotos().catch(() => {});
           toast("演示状态已重置");
         },
       }}

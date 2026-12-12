@@ -5,6 +5,11 @@ export type Role = (typeof roles)[number];
 export const templates = ["基础履历", "项目作品集", "顾问履历"] as const;
 export type Template = (typeof templates)[number];
 export type Resume = {
+  coverId?: string;
+  occupation?: string;
+  city?: string;
+  headline?: string;
+  companion?: string;
   intro: string;
   experience: string;
   service: string;
@@ -17,6 +22,8 @@ export type Draft = {
   title: string;
   text: string;
   kind: Item["kind"];
+  rich?: Item["rich"];
+  photos?: string[];
   access: "members" | "sample";
 };
 export type Commission = {
@@ -55,6 +62,8 @@ export type State = {
   memberUntil: number;
   following: string[];
   likes: string[];
+  saved: string[];
+  comments: { id: string; post: string; text: string; time: number }[];
   orders: Order[];
   affiliate: null | {
     name: string;
@@ -68,8 +77,8 @@ export type State = {
   resume: Resume;
   applied: Template;
   draft: Draft | null;
+  noteDraft: Draft | null;
   published: Item[];
-  firstMonth: string;
   contacts: {
     author: string;
     subject: string;
@@ -88,7 +97,6 @@ export const shanghaiDay = (time = Date.now()) =>
     month: "2-digit",
     day: "2-digit",
   }).format(time);
-export const monthKey = () => shanghaiDay().slice(0, 7);
 export function addMonths(time: number, months: number) {
   const shifted = new Date(time + 8 * 3600000);
   const day = shifted.getUTCDate();
@@ -106,6 +114,8 @@ export const initial: State = {
   memberUntil: 0,
   following: [],
   likes: [],
+  saved: [],
+  comments: [],
   orders: [],
   affiliate: null,
   ledger: [],
@@ -122,8 +132,8 @@ export const initial: State = {
   },
   applied: "基础履历",
   draft: null,
+  noteDraft: null,
   published: [],
-  firstMonth: "",
   contacts: [],
   inbound: null,
   registered: false,
@@ -141,11 +151,11 @@ export const subscribed = (s: State, handle: string) =>
       o.product.handle === handle &&
       o.until > Date.now(),
   );
-export const usedQuota = (s: State) =>
-  (s.firstMonth === monthKey() ? 2 : 0) +
-  s.published.filter((i) =>
-    shanghaiDay(Date.parse(i.date)).startsWith(monthKey()),
-  ).length;
+export function usedQuota(s: State) {
+  const today = shanghaiDay();
+  return s.published.filter((i) => shanghaiDay(Date.parse(i.date)) === today)
+    .length;
+}
 export function selectRole(s: State, role: Role) {
   s.role = role;
   if (role === "平台会员" && s.memberUntil <= Date.now())
@@ -171,7 +181,7 @@ export function productInfo(p: Product) {
       title: "平台会员 · " + (p.months === 3 ? "季卡" : "年卡"),
       amount: p.months === 3 ? 50 : 100,
       months: p.months,
-      delivery: "20 条/月及合作请求",
+      delivery: "20 条/日及合作请求",
     };
   return {
     title: p.template + " · 模板授权",

@@ -2,6 +2,8 @@
 import { useRef, useState } from "react";
 import {
   ChevronRight,
+  Link2,
+  Gift,
   Mail,
   MessageCircle,
   MessagesSquare,
@@ -9,12 +11,14 @@ import {
   Phone,
   Download,
 } from "lucide-react";
-import { reader } from "@/lib/demo";
-import { Copy, Dialog, QR, qrPath } from "./ui";
-import { useDemo } from "./demo-context";
+import { Photo } from "./article-body";
+import { newId, reader } from "@/lib/demo";
+import { Copy, Dialog, QR, qrPath, copyText } from "./ui";
+import { change, useDemo } from "./demo-context";
 
 export type ShareObject = {
   path: string;
+  mode?: "post" | "promotion";
   title: string;
   author: string;
   publication: string;
@@ -114,18 +118,151 @@ const glyphs = [
   <Mail key="mail" />,
   <b key="r">r/</b>,
 ];
-export function ShareDialog({
-  obj,
-  close,
-}: {
-  obj: ShareObject;
-  close: () => void;
-}) {
+type ShareProps = { obj: ShareObject; close: () => void };
+function workLink(path: string) {
+  const prefix =
+    location.pathname.startsWith("/kova-press/") &&
+    !path.startsWith("/kova-press/")
+      ? "/kova-press"
+      : "";
+  return new URL(prefix + path, location.origin);
+}
+export function ShareDialog(props: ShareProps) {
+  return props.obj.mode ? (
+    <PostShare {...props} />
+  ) : (
+    <ProfileShare {...props} />
+  );
+}
+function PostShare({ obj, close }: ShareProps) {
+  const { s } = useDemo();
+  const [channel, setChannel] = useState("");
+  const [error, setError] = useState("");
+  const promoted = obj.mode === "promotion";
+  if (promoted && !s.affiliate)
+    return (
+      <Dialog title="免费加入推广" onClose={close}>
+        <p>加入后即可分享《{obj.title}》的专属链接。</p>
+        <form
+          className="form"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const data = new FormData(e.currentTarget);
+            const name = String(data.get("name")).trim();
+            if (!name) {
+              setError("请填写昵称。");
+              return;
+            }
+            await change((d) => {
+              if (reader(d) && !d.affiliate)
+                d.affiliate = {
+                  name,
+                  email: String(data.get("email")),
+                  payout: "稍后补填",
+                  code:
+                    "KOVA-" +
+                    newId().replaceAll("-", "").slice(0, 8).toUpperCase(),
+                };
+            });
+            setError("");
+          }}
+        >
+          <label>
+            昵称
+            <input required name="name" maxLength={40} />
+          </label>
+          <label>
+            邮箱
+            <input
+              required
+              type="email"
+              name="email"
+              placeholder="name@example.com"
+            />
+          </label>
+          <small>本机演示，请使用示例资料。</small>
+          <button className="btn primary">
+            <Gift size={16} />
+            免费注册并分享
+          </button>
+          {error && <small role="alert">{error}</small>}
+        </form>
+      </Dialog>
+    );
+  const link = workLink(obj.path);
+  link.searchParams.delete("ref");
+  if (promoted && s.affiliate) link.searchParams.set("ref", s.affiliate.code);
+  const url = link.href;
+  return (
+    <Dialog title={promoted ? "分享赚取佣金" : "分享"} onClose={close}>
+      <div className="share-preview">
+        <Photo src={obj.cover} />
+        <div>
+          <small>
+            {obj.author} · {obj.publication}
+          </small>
+          <strong>{obj.title}</strong>
+        </div>
+      </div>
+      <div className="post-channels">
+        <button className="channel" onClick={() => setChannel("微信")}>
+          <span className="social s0">
+            <MessagesSquare />
+          </span>
+          微信
+        </button>
+        <button
+          className="channel"
+          onClick={async () => {
+            try {
+              await copyText(url);
+              setChannel("复制成功");
+            } catch {
+              setChannel("复制失败");
+            }
+          }}
+        >
+          <span className="social s1">
+            <Link2 />
+          </span>
+          网址
+        </button>
+      </div>
+      {channel === "微信" && (
+        <div className="qr-row">
+          <QR label="微信分享二维码" value={url} />
+          <p>用微信扫一扫打开这篇作品</p>
+        </div>
+      )}
+      <div className="copy-line">
+        <input
+          aria-label="分享链接"
+          value={url}
+          readOnly
+          onFocus={(e) => e.target.select()}
+        />
+        <Copy value={url} />
+      </div>
+      <p className="share-status" role="status">
+        {channel === "复制成功"
+          ? "链接已复制"
+          : channel === "复制失败"
+            ? "请选择上方链接手动复制"
+            : obj.path.includes("/local/")
+              ? "这篇作品仅在当前浏览器可见，其他设备无法读取。"
+              : promoted
+                ? "此链接包含你的推广标识。"
+                : ""}
+      </p>
+    </Dialog>
+  );
+}
+function ProfileShare({ obj, close }: { obj: ShareObject; close: () => void }) {
   const { s } = useDemo();
   const rail = useRef<HTMLDivElement>(null);
   const [channel, setChannel] = useState("");
   const [error, setError] = useState("");
-  const link = new URL(obj.path, location.origin);
+  const link = workLink(obj.path);
   if (reader(s) && s.affiliate) link.searchParams.set("ref", s.affiliate.code);
   const url = link.href,
     encoded = encodeURIComponent(url);

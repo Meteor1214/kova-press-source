@@ -5,7 +5,7 @@ import { Settlement } from "@/components/settlements";
 import { Directory } from "@/components/feed-card";
 import { Gate } from "@/components/ui";
 import { useModal } from "@/components/modals";
-import { catalogue, getCreator, money } from "@/lib/mock";
+import { catalogue, getCreator, items, money } from "@/lib/mock";
 import { member, shanghaiDay, usedQuota } from "@/lib/demo";
 export default function Me() {
   const { s } = useDemo(),
@@ -37,7 +37,7 @@ export default function Me() {
         <section className="panel">
           <h2>{member(s) ? "平台会员" : "普通用户"}</h2>
           <p>
-            本月已发布 {usedQuota(s)} / {member(s) ? 20 : 3} 条
+            今日已发布 {usedQuota(s)} / {member(s) ? 20 : 3} 条
             {member(s) && " · 有效至 " + shanghaiDay(s.memberUntil)}
           </p>
           <button className="btn" onClick={() => open({ type: "membership" })}>
@@ -84,6 +84,18 @@ export default function Me() {
           ))}
         </section>
       )}
+      <section className="panel">
+        <h2>我的保存</h2>
+        {s.saved.length ? (
+          <Directory
+            list={[...s.published, ...items].filter((item) =>
+              s.saved.includes(item.id),
+            )}
+          />
+        ) : (
+          <p className="hint">点击文章或动态旁的书签，就能在这里找到它。</p>
+        )}
+      </section>
       <section className="panel">
         <h2>我的作品</h2>
         <Directory list={[...s.published, ...catalogue("linusbuild")]} />

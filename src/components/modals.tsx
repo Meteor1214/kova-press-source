@@ -149,7 +149,7 @@ function Membership({
         </thead>
         <tbody>
           <tr>
-            <td>每月发帖额度</td>
+            <td>每日发帖额度</td>
             <td>3 条</td>
             <td>20 条</td>
           </tr>

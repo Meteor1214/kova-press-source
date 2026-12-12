@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Heart, Share2, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import {
   accessNames,
   dateLabel,
@@ -10,32 +10,7 @@ import {
 } from "@/lib/mock";
 import { reader } from "@/lib/demo";
 import { change, useDemo } from "./demo-context";
-import { useModal } from "./modals";
-export function ItemShare({ item }: { item: Item }) {
-  const open = useModal(),
-    c = getCreator(item.author);
-  return (
-    <button
-      className="icon"
-      aria-label={"分享 " + item.title}
-      onClick={() =>
-        open({
-          type: "share",
-          object: {
-            path: pathFor(item),
-            title: item.title,
-            author: c.name,
-            publication: c.publication,
-            summary: item.text,
-            cover: item.cover,
-          },
-        })
-      }
-    >
-      <Share2 size={15} />
-    </button>
-  );
-}
+import { Photo } from "./article-body";
 export function Follow({ handle }: { handle: string }) {
   const { s, requireReader } = useDemo();
   const followed = reader(s) && s.following.includes(handle);
@@ -65,9 +40,7 @@ export function FeedCard({
   item: Item;
   compact?: boolean;
 }) {
-  const c = getCreator(item.author),
-    { s, requireReader } = useDemo();
-  const liked = reader(s) && s.likes.includes(item.id);
+  const c = getCreator(item.author);
   return (
     <article
       className={"story" + (compact ? " compact" : "")}
@@ -78,7 +51,7 @@ export function FeedCard({
         href={pathFor(item)}
         aria-label={item.title}
       >
-        <img src={item.cover} alt="" loading="lazy" />
+        <Photo src={item.cover} alt="" loading="lazy" />
         <span>{accessNames[item.access]}</span>
       </Link>
       <div className="story-copy">
@@ -89,30 +62,12 @@ export function FeedCard({
         <Link className="story-title" href={pathFor(item)}>
           <h2>{item.title}</h2>
         </Link>
-        <p>{item.text}</p>
+        {item.text && <p>{item.text}</p>}
         <div className="story-foot">
           <Link href={"/u/" + c.handle + "/"} title={c.publication}>
             <img src={c.avatar} alt="" />
             {c.name}
           </Link>
-          <button
-            aria-label={"喜欢 " + item.title}
-            aria-pressed={liked}
-            onClick={() =>
-              requireReader(
-                () =>
-                  void change((d) => {
-                    d.likes = d.likes.includes(item.id)
-                      ? d.likes.filter((x) => x !== item.id)
-                      : [...d.likes, item.id];
-                  }),
-              )
-            }
-          >
-            <Heart size={14} fill={liked ? "currentColor" : "none"} />
-            {item.likes + Number(liked)}
-          </button>
-          <ItemShare item={item} />
         </div>
       </div>
     </article>

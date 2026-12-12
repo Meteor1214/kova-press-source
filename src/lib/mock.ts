@@ -1,3 +1,4 @@
+import type { JSONContent } from "@tiptap/core";
 export type Creator = {
   handle: string;
   name: string;
@@ -144,6 +145,8 @@ export type Item = {
   likes: number;
   weekViews: number;
   body: string[];
+  rich?: JSONContent;
+  autoTitle?: boolean;
 };
 function entry(
   id: string,

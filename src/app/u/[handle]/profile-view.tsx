@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { Share2 } from "lucide-react";
 import {
   catalogue,
@@ -14,29 +14,52 @@ import { useDemo } from "@/components/demo-context";
 import { Directory, Follow, FeedCard } from "@/components/feed-card";
 import { useModal } from "@/components/modals";
 import { ResumePanel } from "@/components/resume";
+
+const profileTabs = [
+  ["works", "全部作品"],
+  ["directory", "专栏目录"],
+  ["resume", "个人履历"],
+] as const;
+
+function listenForTabChange(notify: () => void) {
+  window.addEventListener("hashchange", notify);
+  return () => window.removeEventListener("hashchange", notify);
+}
+
+function activeTab() {
+  return profileTabs.find(([id]) => location.hash === "#" + id)?.[0] ?? "works";
+}
+
 export function ProfileView({ handle }: { handle: string }) {
   const c = getCreator(handle),
     { s } = useDemo(),
     open = useModal(),
-    [tab, setTab] = useState("全部作品");
+    tab = useSyncExternalStore(listenForTabChange, activeTab, () => "works");
   const list = [
       ...s.published.filter((i) => i.author === handle),
       ...catalogue(handle),
     ],
     own = reader(s) && handle === "linusbuild";
+  // A shared résumé opens on its cover, including after switching from a scrolled gallery.
+  useEffect(() => {
+    if (tab === "resume") window.scrollTo(0, 0);
+  }, [tab]);
+
   return (
-    <main className="profile">
-      <section className="profile-head">
-        <div>
-          <div className="dateline">
-            <b>{c.field}</b>
-            <span>{c.publication}</span>
+    <main className={tab === "resume" ? "profile profile-folio" : "profile"}>
+      {tab !== "resume" && (
+        <section className="profile-head">
+          <div>
+            <div className="dateline">
+              <b>{c.field}</b>
+              <span>{c.publication}</span>
+            </div>
+            <h1>{c.name}</h1>
+            <p>{c.bio}</p>
           </div>
-          <h1>{c.name}</h1>
-          <p>{c.bio}</p>
-        </div>
-        <img src={c.avatar} alt={c.name} />
-      </section>
+          <img src={c.avatar} alt={c.name} />
+        </section>
+      )}
       <div className="profile-actions">
         <Follow handle={handle} />
         {c.monthlyPrice > 0 && (
@@ -49,7 +72,7 @@ export function ProfileView({ handle }: { handle: string }) {
               : "订阅 · " + money(c.monthlyPrice) + "/月"}
           </button>
         )}
-        {handle !== "tablecraft" && (
+        {handle !== "tablecraft" && (tab !== "resume" || c.contact) && (
           <button
             className="btn"
             disabled={!c.contact}
@@ -64,8 +87,11 @@ export function ProfileView({ handle }: { handle: string }) {
             open({
               type: "share",
               object: {
-                path: "/u/" + handle + "/",
-                title: c.name + " · 个人履历",
+                path: "/u/" + handle + "/" + (tab === "works" ? "" : "#" + tab),
+                title:
+                  c.name +
+                  " · " +
+                  (tab === "resume" ? "个人履历" : c.publication),
                 summary: c.bio,
                 author: c.name,
                 publication: c.publication,
@@ -77,11 +103,13 @@ export function ProfileView({ handle }: { handle: string }) {
           <Share2 size={14} /> 分享
         </button>
       </div>
-      <div className="profile-meta">
-        <b>已发布 {list.length} 篇</b>
-        <span>最近更新 {dateLabel(list[0].date)}</span>
-        <span>{c.plan}</span>
-      </div>
+      {tab !== "resume" && (
+        <div className="profile-meta">
+          <b>已发布 {list.length} 篇</b>
+          <span>最近更新 {dateLabel(list[0].date)}</span>
+          <span>{c.plan}</span>
+        </div>
+      )}
       {own && (
         <Link className="owner-link" href="/earn/">
           已邀请 {s.invitees.length} 人｜已确认邀请收益{" "}
@@ -91,16 +119,24 @@ export function ProfileView({ handle }: { handle: string }) {
           · 查看明细 ↗
         </Link>
       )}
-      <div className="tabs">
-        {["全部作品", "专栏目录", "个人履历"].map((t) => (
-          <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>
-            {t}
+      <div className="tabs profile-tabs" id={tab}>
+        {profileTabs.map(([id, label]) => (
+          <button
+            key={id}
+            aria-pressed={id === tab}
+            onClick={() => {
+              location.hash = id;
+            }}
+          >
+            {label}
           </button>
         ))}
       </div>
-      {tab === "个人履历" ? (
-        <ResumePanel c={c} />
-      ) : tab === "专栏目录" ? (
+      {tab === "resume" ? (
+        <div className="profile-pages">
+          <ResumePanel c={c} works={list} />
+        </div>
+      ) : tab === "directory" ? (
         <div className="panel">
           <h2>{c.publication}</h2>
           <Directory list={list} />
